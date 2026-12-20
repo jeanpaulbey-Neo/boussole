@@ -222,9 +222,19 @@ function screenBilan() {
   const tmi = estimeTMI(store.profile);
   let body = '';
 
+  const outComplet = orienter({ ...store.profile, filtreZeroDepense: false }, store.data.fiscalParams, store.data.veille);
+  const nbDepense = outComplet.leviers.filter((it) => it.result.coutNet === 'DEPENSE').length;
+  const depTxt = (n) => `${n} levier${n > 1 ? 's' : ''}`;
+  const sousFiltre = store.profile.filtreZeroDepense
+    ? (nbDepense > 0
+        ? `Actif : ${depTxt(nbDepense)} « dépense » 🟠 masqué${nbDepense > 1 ? 's' : ''}. Désactive pour ${nbDepense > 1 ? 'les' : 'le'} voir.`
+        : 'Actif — aucun levier « dépense » ne concerne ton profil, le filtre ne change donc rien ici.')
+    : (nbDepense > 0
+        ? `Inactif : ${depTxt(nbDepense)} 🟠 (dépense) ${nbDepense > 1 ? 'affichés' : 'affiché'} en plus.`
+        : 'Inactif — aucun levier « dépense » ne concerne ton profil actuellement.');
   body += `<div class="filter-row">
     <label class="switch"><input type="checkbox" id="zeroDep" ${store.profile.filtreZeroDepense ? 'checked' : ''}><span class="slider"></span></label>
-    <div><strong>Filtre « Zéro dépense supplémentaire »</strong><br><small>${store.profile.filtreZeroDepense ? 'Actif : seuls les leviers 🟢 et 🔵.' : 'Inactif : les leviers 🟠 (dépense) sont aussi affichés.'}</small></div>
+    <div><strong>Filtre « Zéro dépense supplémentaire »</strong><br><small>${sousFiltre}</small></div>
   </div>`;
 
   const tmiSource = store.profile.sourceAvis && typeof store.profile.tmiExacte === 'number'
@@ -397,6 +407,7 @@ function screenPaywall(msg) {
       <p class="paywall-note">💳 Les offres Premium (abonnement mensuel / annuel) arrivent bientôt. Le paiement sécurisé sera intégré via Play Billing (Android) et Stripe (web).</p>
       ${bandeauLegal()}
     </div>
+    ${tabbar()}
   </div>`;
 }
 

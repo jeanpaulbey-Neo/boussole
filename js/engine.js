@@ -3,6 +3,10 @@
 // tout vient de `params` (fiscal-params.json). Les seuls nombres ici sont des
 // HYPOTHÈSES ILLUSTRATIVES de montants utilisateur, clairement signalées.
 
+// Version de build affichable dans l'app (Réglages). À incrémenter avec le cache du
+// service worker (sw.js) pour que l'utilisateur puisse vérifier qu'il est bien à jour.
+export const BUILD = 'v35';
+
 const euros = (n) => Math.round(n).toLocaleString('fr-FR') + ' €';
 const pct = (t) => Math.round(t * 100) + ' %';
 
@@ -39,6 +43,21 @@ function epargneMensuelleIllustrative(p) {
 function plafondCreditDomicile(p, c) {
   const majoration = Math.min(c.majoration_par_enfant * p.nbCharges, c.majorations_cumul_max);
   return Math.min(c.plafond_depense_base + majoration, c.plafond_depense_majore_max);
+}
+
+// Éligibilité « aides non réclamées » : le non-recours concerne les RESSOURCES modestes,
+// pas la composition du foyer seule. On la conditionne donc au revenu :
+//  - revenus modestes (< 2 500 €/mois pour le foyer), sans emploi, ou non imposable -> oui ;
+//  - revenus moyens (2 500–4 000 €) -> seulement si non imposable (beaucoup de parts) OU
+//    famille nombreuse (≥ 3 enfants), qui relèvent nettement les plafonds ;
+//  - revenus confortables (> 4 000 €) -> non, même avec enfants ou parent isolé
+//    (au-dessus des plafonds des aides sous conditions de ressources).
+function eligibleAidesNonReclamees(p) {
+  if (p.statut === 'SANS_EMPLOI') return true;
+  if (p.estImposable === 'NON') return true;
+  if (p.revenuMensuelFoyer === '<1500' || p.revenuMensuelFoyer === '1500-2500') return true;
+  if (p.revenuMensuelFoyer === '2500-4000' && (Number(p.nbCharges) || 0) >= 3) return true;
+  return false;
 }
 
 export const CATALOGUE = [
@@ -90,15 +109,9 @@ export const CATALOGUE = [
     coutNet: 'GRATUIT',
     moduleId: 'aides_non_reclamees',
     prioriteBase: 3,
-    // Le non-recours aux aides sociales dépend des RESSOURCES et de la SITUATION, pas de
-    // l'épargne : on ne propose ce levier qu'aux profils réellement plausibles (revenus
-    // modestes, sans emploi, parent isolé, ou au moins 2 personnes à charge). Un ménage
-    // aisé sans matelas de précaution n'est PAS concerné — d'où le retrait de ce déclencheur.
-    eligible: (p) => p.revenuMensuelFoyer === '<1500'
-      || p.revenuMensuelFoyer === '1500-2500'
-      || p.statut === 'SANS_EMPLOI'
-      || p.situationFamiliale === 'PARENT_ISOLE'
-      || (Number(p.nbCharges) || 0) >= 2,
+    // Le non-recours aux aides sociales dépend des RESSOURCES (cf. eligibleAidesNonReclamees) :
+    // un foyer à revenu confortable n'est pas concerné, même avec enfants ou en parent isolé.
+    eligible: (p) => eligibleAidesNonReclamees(p),
     ouAgir: ['Simuler sur mesdroitssociaux.gouv.fr', 'Faire la demande CAF/organisme'],
     sources: ['mesdroitssociaux.gouv.fr', 'service-public.fr'],
     // Pas de montant forfaitaire : le droit (et son montant) dépend de la situation exacte.

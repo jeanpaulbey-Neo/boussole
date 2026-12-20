@@ -1,0 +1,149 @@
+{
+  "version": "2027.0",
+  "date_maj": "2026-12-20",
+  "_avertissement": "Panorama PÉDAGOGIQUE et PROSPECTIF des évolutions fiscales et sociales en cours. Ce n'est NI un conseil personnalisé NI une certitude juridique : un texte peut être modifié, censuré par le Conseil constitutionnel, ou corrigé par décret. Chaque item indique son degré de certitude et sa source. Vérifie toujours sur Légifrance / impots.gouv.fr / service-public.fr avant d'agir.",
+  "contexte": {
+    "titre": "Où en est le budget 2027 ?",
+    "texte": "Le projet de loi de finances pour 2027 (PLF 2027) et le budget de la Sécurité sociale (PLFSS 2027) ont été définitivement adoptés le 18 décembre 2026, au terme d'une série d'engagements de responsabilité (article 49.3) et de motions de censure rejetées. Les deux textes restent soumis à l'examen du Conseil constitutionnel, qui peut censurer certaines mesures avant promulgation. Tant que la décision n'est pas rendue et les textes promulgués, les montants ci-dessous sont à considérer comme très probables mais non définitifs.",
+    "source": "LégiFiscal ; Assemblée nationale (dossier PLF 2027) ; Sénat"
+  },
+  "echelle_certitude": [
+    { "niveau": "VOTE", "emoji": "🟢", "label": "Voté / promulgué", "sens": "Loi en vigueur ou promulguée : s'applique." },
+    { "niveau": "ADOPTE_CC", "emoji": "🟢", "label": "Adopté — attente Conseil constitutionnel", "sens": "Voté par le Parlement, en attente de validation avant promulgation. Très probable, sauf censure." },
+    { "niveau": "PROBABLE", "emoji": "🟡", "label": "Dans le texte adopté, à confirmer", "sens": "Figure dans le budget adopté mais la rédaction finale / un décret d'application reste à confirmer." },
+    { "niveau": "INCERTAIN", "emoji": "🟠", "label": "En débat / incertain", "sens": "Mesure proposée ou discutée, sans décision stabilisée." },
+    { "niveau": "ECARTE", "emoji": "⚪️", "label": "Écarté / abandonné", "sens": "Mesure envisagée puis retirée : n'entre pas en vigueur." }
+  ],
+  "items": [
+    {
+      "id": "bareme_ir_2027",
+      "titre": "Barème de l'impôt revalorisé de +2,1 %",
+      "domaine": "Impôt sur le revenu",
+      "statut": "ADOPTE_CC",
+      "certitude": "ADOPTE_CC",
+      "dateEffet": "Revenus 2026, déclaration au printemps 2027",
+      "resume": "Les tranches du barème de l'impôt sur le revenu sont relevées de 2,1 % pour suivre l'inflation. L'idée d'un gel du barème, qui aurait augmenté l'impôt à revenu constant, a été écartée.",
+      "consequence": "À revenu égal, tu ne paies pas plus d'impôt du seul fait de l'inflation. Si ton salaire a augmenté d'environ 2 % en 2026, ta tranche ne bouge en principe pas. Mesure protectrice pour ~20 millions de foyers.",
+      "concernes": "Tous les foyers imposables (et ceux proches du seuil d'imposition).",
+      "sens": "FAVORABLE",
+      "sources": ["LégiFiscal (PLF 2027)", "economie.gouv.fr"]
+    },
+    {
+      "id": "abattement_10_retraites_2027",
+      "titre": "Abattement de 10 % des retraités : plafond abaissé",
+      "domaine": "Impôt sur le revenu",
+      "statut": "PROBABLE",
+      "certitude": "PROBABLE",
+      "dateEffet": "Pensions 2026, déclaration 2027 (à confirmer)",
+      "resume": "L'abattement forfaitaire de 10 % appliqué sur les pensions verrait son plafond annuel abaissé (autour de 3 000 € par foyer, contre ~4 400 € auparavant). La suppression totale, un temps envisagée pour 2026, avait été retirée ; c'est ici un rabot du plafond.",
+      "consequence": "Les retraités aux pensions élevées pourraient voir leur revenu imposable augmenter un peu, donc leur impôt. Les petites et moyennes pensions, dont l'abattement reste sous le plafond, ne sont pas touchées.",
+      "concernes": "Retraités dont 10 % de la pension dépasse le nouveau plafond (pensions élevées).",
+      "sens": "DEFAVORABLE",
+      "sources": ["toutsurmesfinances.com (PLF 2027)", "à recouper sur le texte adopté"]
+    },
+    {
+      "id": "gel_apl_prime_activite_2027",
+      "titre": "APL et prime d'activité : gel en 2027",
+      "domaine": "Droits sociaux",
+      "statut": "PROBABLE",
+      "certitude": "PROBABLE",
+      "dateEffet": "2027",
+      "resume": "Le budget prévoit de ne pas revaloriser les aides au logement (APL) ni la prime d'activité en 2027 (gel), alors que l'inflation continue.",
+      "consequence": "Si tu touches l'APL ou la prime d'activité, le montant ne devrait pas augmenter en 2027 : à prix qui montent, c'est une légère perte de pouvoir d'achat. Aucune démarche de ta part ; c'est le barème qui n'évolue pas.",
+      "concernes": "Bénéficiaires de l'APL et/ou de la prime d'activité.",
+      "sens": "DEFAVORABLE",
+      "sources": ["toutsurmesfinances.com (PLF 2027)", "à confirmer sur décrets de revalorisation"]
+    },
+    {
+      "id": "indexation_minima_2027",
+      "titre": "RSA, AAH et minimum vieillesse indexés sur l'inflation",
+      "domaine": "Droits sociaux",
+      "statut": "PROBABLE",
+      "certitude": "PROBABLE",
+      "dateEffet": "Revalorisation au 1er avril 2027 (minima) ",
+      "resume": "Contrairement à l'APL et à la prime d'activité, le RSA, l'allocation aux adultes handicapés (AAH) et l'allocation de solidarité aux personnes âgées (ASPA) seraient bien revalorisés selon l'inflation.",
+      "consequence": "Si tu touches le RSA, l'AAH ou l'ASPA, le montant devrait suivre l'inflation (hausse habituelle au 1er avril). Vérifie le nouveau montant sur caf.fr après la revalorisation.",
+      "concernes": "Bénéficiaires du RSA, de l'AAH, de l'ASPA.",
+      "sens": "FAVORABLE",
+      "sources": ["toutsurmesfinances.com (PLF 2027)", "caf.fr (barèmes à paraître)"]
+    },
+    {
+      "id": "emploi_domicile_2027",
+      "titre": "Crédit d'impôt emploi à domicile : maintenu à 50 %",
+      "domaine": "Niches fiscales",
+      "statut": "PROBABLE",
+      "certitude": "PROBABLE",
+      "dateEffet": "2027",
+      "resume": "Le crédit d'impôt de 50 % pour l'emploi à domicile (ménage, garde d'enfant, aide à un proche) est présenté comme sanctuarisé dans le budget 2027, malgré son coût (~7 Md€, 2e niche la plus coûteuse). Il reste néanmoins une cible régulière des débats budgétaires.",
+      "consequence": "Pas de changement attendu pour 2027 : l'avantage de 50 % et les plafonds restent. À surveiller pour les années suivantes (un rabot du taux ou du plafond revient chaque année dans les discussions).",
+      "concernes": "Toute personne employant quelqu'un à domicile ou via un organisme (Cesu).",
+      "sens": "NEUTRE",
+      "sources": ["placement.meilleurtaux.com", "cabinet Kohen (analyse budget 2027)"]
+    },
+    {
+      "id": "plafond_niches_2027",
+      "titre": "Plafond global des niches : inchangé (10 000 €)",
+      "domaine": "Niches fiscales",
+      "statut": "PROBABLE",
+      "certitude": "PROBABLE",
+      "dateEffet": "2027",
+      "resume": "Malgré les annonces de « chasse aux niches », le plafonnement global des avantages fiscaux reste fixé à 10 000 € par foyer et par an (18 000 € avec Sofica / Girardin outre-mer). Les suppressions ciblent surtout des niches sectorielles, pour un rendement budgétaire limité.",
+      "consequence": "Pour la plupart des particuliers, rien ne change dans le calcul des réductions et crédits plafonnés. Les grandes niches des ménages (emploi à domicile, garde d'enfant, dons) sont préservées.",
+      "concernes": "Foyers utilisant plusieurs réductions/crédits d'impôt.",
+      "sens": "NEUTRE",
+      "sources": ["francetransactions.com", "renseignementeconomique.fr (annexe dépenses fiscales PLF 2027)"]
+    },
+    {
+      "id": "cdhr_2027",
+      "titre": "Contribution sur les hauts revenus (CDHR) prorogée",
+      "domaine": "Impôt sur le revenu",
+      "statut": "VOTE",
+      "certitude": "ADOPTE_CC",
+      "dateEffet": "Revenus 2026",
+      "resume": "La contribution différentielle sur les hauts revenus (CDHR), qui garantit une imposition minimale d'environ 20 % pour les très hauts revenus, est prorogée. Elle vise les revenus dépassant 250 000 € (personne seule) ou 500 000 € (couple).",
+      "consequence": "Sans effet pour la très grande majorité des foyers. Ne concerne que les très hauts revenus, qui doivent vérifier leur imposition minimale.",
+      "concernes": "Revenus très élevés (> 250 000 € / 500 000 €).",
+      "sens": "DEFAVORABLE",
+      "sources": ["Sénat (PLF 2027)", "Mayer Brown (loi de finances)"]
+    },
+    {
+      "id": "lmnp_2027",
+      "titre": "Location meublée (LMNP) : amortissements revus",
+      "domaine": "Immobilier locatif",
+      "statut": "INCERTAIN",
+      "certitude": "INCERTAIN",
+      "dateEffet": "2027 (à confirmer)",
+      "resume": "Une réforme des règles d'amortissement du statut de loueur en meublé non professionnel (LMNP) est discutée, dans la continuité de la réintégration des amortissements à la plus-value votée fin 2024. Les contours précis restent mouvants.",
+      "consequence": "Si tu loues (ou envisages de louer) en meublé, l'avantage fiscal du LMNP pourrait être moins intéressant à terme. À suivre avant tout nouvel investissement ; aucune urgence pour l'existant.",
+      "concernes": "Loueurs en meublé non professionnels (LMNP), actuels ou futurs.",
+      "sens": "DEFAVORABLE",
+      "sources": ["lmnp-facile.fr", "à confirmer sur le texte adopté"]
+    },
+    {
+      "id": "pinel_clos",
+      "titre": "Pinel : définitivement clos (rappel)",
+      "domaine": "Immobilier locatif",
+      "statut": "VOTE",
+      "certitude": "VOTE",
+      "dateEffet": "Depuis fin 2024",
+      "resume": "Le dispositif Pinel est fermé à tout nouvel investissement depuis le 31 décembre 2024. Seuls les engagements pris avant cette date continuent d'ouvrir droit à la réduction, à reporter chaque année. Les dispositifs encore actifs sont Loc'Avantages (Anah) et Denormandie.",
+      "consequence": "Impossible de souscrire un nouveau Pinel. Si tu as un engagement en cours, continue de le reporter dans ta déclaration. Pour investir aujourd'hui, regarde Loc'Avantages ou Denormandie.",
+      "concernes": "Investisseurs immobiliers locatifs.",
+      "sens": "NEUTRE",
+      "sources": ["service-public.fr", "impots.gouv.fr"]
+    },
+    {
+      "id": "taxe_petits_colis",
+      "titre": "Taxe sur les petits colis (2 € / article)",
+      "domaine": "Consommation",
+      "statut": "VOTE",
+      "certitude": "VOTE",
+      "dateEffet": "Depuis le 1er mars 2026",
+      "resume": "Une taxe de 2 € par article s'applique aux petits colis importés (achats sur les plateformes extra-européennes), votée en loi de finances 2026.",
+      "consequence": "Tes achats de petits articles sur certaines plateformes en ligne hors Union européenne peuvent coûter 2 € de plus par article. Sans effet sur les achats auprès de commerçants français / européens.",
+      "concernes": "Acheteurs sur plateformes d'import à bas prix.",
+      "sens": "DEFAVORABLE",
+      "sources": ["Mayer Brown (LF 2026)", "Sénat"]
+    }
+  ]
+}

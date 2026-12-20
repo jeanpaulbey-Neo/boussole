@@ -90,12 +90,22 @@ export const CATALOGUE = [
     coutNet: 'GRATUIT',
     moduleId: 'aides_non_reclamees',
     prioriteBase: 3,
-    eligible: (p) => p.revenuMensuelFoyer === '<1500' || p.revenuMensuelFoyer === '1500-2500' || p.statut === 'SANS_EMPLOI' || p.epargnePrecaution === 'NON',
+    // Le non-recours aux aides sociales dépend des RESSOURCES et de la SITUATION, pas de
+    // l'épargne : on ne propose ce levier qu'aux profils réellement plausibles (revenus
+    // modestes, sans emploi, parent isolé, ou au moins 2 personnes à charge). Un ménage
+    // aisé sans matelas de précaution n'est PAS concerné — d'où le retrait de ce déclencheur.
+    eligible: (p) => p.revenuMensuelFoyer === '<1500'
+      || p.revenuMensuelFoyer === '1500-2500'
+      || p.statut === 'SANS_EMPLOI'
+      || p.situationFamiliale === 'PARENT_ISOLE'
+      || (Number(p.nbCharges) || 0) >= 2,
     ouAgir: ['Simuler sur mesdroitssociaux.gouv.fr', 'Faire la demande CAF/organisme'],
     sources: ['mesdroitssociaux.gouv.fr', 'service-public.fr'],
+    // Pas de montant forfaitaire : le droit (et son montant) dépend de la situation exacte.
+    // On renvoie au simulateur officiel plutôt que d'afficher un chiffre inventé.
     calcule: () => ({
-      leverId: 'aides_non_reclamees', coutNet: 'GRATUIT', gainEstimeEuros: 1800,
-      texteCalcul: 'Exemple : 100–200 €/mois soit 1 200–2 400 €/an. Souvent supérieur à toute optimisation fiscale pour ce profil. Aucun lien avec l\'impôt.',
+      leverId: 'aides_non_reclamees', coutNet: 'GRATUIT', gainEstimeEuros: null,
+      texteCalcul: "Selon tes ressources, la composition de ton foyer et ton logement, des aides existent peut-être (RSA, prime d'activité, APL, chèque énergie, CSS…). Le non-recours est fréquent, mais le montant dépend de ta situation exacte : estime-le sur le simulateur officiel. Aucun lien avec l'impôt.",
     }),
   },
   {

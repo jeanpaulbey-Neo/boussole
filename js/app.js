@@ -153,7 +153,7 @@ function screenOnboarding() {
           ${feat('🤝', 'Droits sociaux', 'Estimation CAF / RSA / APL via le moteur public OpenFisca.')}
           ${feat('🔀', 'Événements de vie', "Naissance, déménagement, perte d'emploi, retraite…")}
           ${feat('🔮', 'Ce qui change', 'Les lois en cours et le budget à venir, avec leur degré de certitude.')}
-          ${feat('📋', 'Cases de déclaration', 'Où reporter chaque dispositif sur ta 2042.')}
+          ${feat('🗳️', 'Programmes &amp; moi', 'L\'impact des mesures annoncées pour 2027, neutre et sourcé.')}
         </div>
       </section>
 
@@ -265,6 +265,7 @@ function screenBilan() {
   body += `<button class="btn-ghost" data-go="chiffrage">💶 Chiffrer mes économies en euros réels</button>`;
   body += `<button class="btn-ghost" data-go="evenements">🔀 J'ai un événement de vie (naissance, déménagement…)</button>`;
   body += `<button class="btn-ghost" data-go="prospective">🔮 Ce qui change — lois en cours & budget 2027</button>`;
+  body += `<button class="btn-ghost" data-go="programmes">🗳️ Programmes 2027 : impact sur moi</button>`;
 
   return `<div class="screen">${header('Ton bilan d\'orientation')}
     <div class="scroll">
@@ -829,6 +830,73 @@ function screenProspective() {
   </div>`;
 }
 
+// ── Programmes & moi : impact des mesures annoncées pour 2027 ──────────────────
+// Données versionnées programmes-2027.json. STRICTEMENT NEUTRE : aucune préférence, aucun
+// conseil de vote, aucun jugement. On présente des mesures PUBLIQUEMENT ANNONCÉES, chacune
+// avec sa PROVENANCE (programme / annonce / position de parti) et un impact factuel selon
+// le profil. Tri alphabétique par source dans chaque thème pour éviter tout biais d'ordre.
+function profilConcerne(profile) {
+  const s = new Set(['tous']);
+  if (profile) {
+    if (profile.estImposable === 'OUI') s.add('imposable');
+    if (profile.statut === 'RETRAITE' || profile.objectif === 'RETRAITE') s.add('retraite');
+    if (profile.statut === 'SANS_EMPLOI' || profile.estImposable === 'NON'
+      || profile.revenuMensuelFoyer === '<1500' || profile.revenuMensuelFoyer === '1500-2500') s.add('aides');
+    if (profile.logement === 'PROPRIO_BAILLEUR' || profile.revenuMensuelFoyer === '>6000'
+      || profile.situationParticuliere === 'GROS_PATRIMOINE') s.add('patrimoine');
+  }
+  return s;
+}
+
+function libelleProvenance(code) {
+  const ech = (store.data.programmes && store.data.programmes.echelle_provenance) || [];
+  const e = ech.find((x) => x.code === code);
+  return e ? `${e.emoji} ${esc(e.label)}` : esc(code);
+}
+
+function programmeCard(m, tags) {
+  const concerne = (m.concerne || []).some((c) => tags.has(c));
+  const chip = concerne ? '<span class="niche-statut">⬤ Concerne ton profil</span>' : '';
+  return `<article class="niche-card ${concerne ? 'niche-ok' : 'niche-na'}">
+    <div class="niche-head"><span class="niche-type">${libelleProvenance(m.provenance)}</span>${chip}</div>
+    <h3>${esc(m.source)}</h3>
+    <p class="niche-principe">${esc(m.mesure)}</p>
+    <div class="calc-box"><span class="calc-label">Pour toi</span><p>${esc(m.pourToi)}</p></div>
+    ${m.statut ? `<p class="niche-raison">⚠️ ${esc(m.statut)}</p>` : ''}
+    <p class="niche-src">${(m.sources || []).map(srcLink).join('')}</p>
+  </article>`;
+}
+
+function screenProgrammes() {
+  const pr = (store.data && store.data.programmes) || { mesures: [] };
+  if (!pr.mesures || !pr.mesures.length) {
+    return `<div class="screen">${header('Programmes & moi', 'bilan')}
+      <div class="scroll"><p class="empty">Le panorama des programmes n'est pas disponible hors-ligne pour le moment. Reconnecte-toi pour le charger.</p>${bandeauLegal()}</div>${tabbar()}</div>`;
+  }
+  const tags = profilConcerne(store.profile);
+  const themes = pr.themes || [];
+  const byTheme = {};
+  pr.mesures.forEach((m) => { (byTheme[m.theme] = byTheme[m.theme] || []).push(m); });
+  const corps = themes.map((t) => {
+    const items = (byTheme[t.id] || []).slice().sort((a, b) => String(a.source).localeCompare(String(b.source), 'fr'));
+    if (!items.length) return '';
+    return `<h3 class="section-h">${esc(t.titre)}</h3><div class="niche-list">${items.map((m) => programmeCard(m, tags)).join('')}</div>`;
+  }).join('');
+  const legende = (pr.echelle_provenance || [])
+    .map((e) => `<li><strong>${e.emoji} ${esc(e.label)}</strong> — ${esc(e.sens)}</li>`).join('');
+  return `<div class="screen">${header('Programmes & moi', 'bilan')}
+    <div class="scroll">
+      <div class="freshness">🗳️ Programmes 2027 — maj ${esc(pr.date_maj)} · ${esc(pr.version)}</div>
+      ${pr.avertissement ? `<div class="encart-pro">⚖️ <strong>Neutralité.</strong> ${esc(pr.avertissement)}</div>` : ''}
+      ${pr.neutralite ? `<p class="lib-intro">${esc(pr.neutralite)}</p>` : ''}
+      ${legende ? `<details class="prosp-legende"><summary>Comment lire la provenance d'une mesure ?</summary><ul class="niche-cond">${legende}</ul></details>` : ''}
+      ${corps}
+      ${bandeauLegal()}
+    </div>
+    ${tabbar()}
+  </div>`;
+}
+
 // ── Chiffrage personnel en euros réels ───────────────────────
 // Quand l'avis est chargé, on dispose du revenu net imposable, des parts et de la TMI
 // EXACTS : on recalcule l'IR par le barème (engine.calcIR) et on simule l'économie d'un
@@ -932,6 +1000,7 @@ function screenSettings() {
         <button class="set-row" data-action="restart">🔄 Refaire mon profil</button>
         <button class="set-row" data-go="avis-import">📄 Importer mon avis d'impôt ${store.profile && store.profile.sourceAvis ? '<span class="set-flag">✓ chiffres exacts actifs</span>' : '<span class="set-flag set-flag-soft">affiner le bilan</span>'}</button>
         <button class="set-row" data-go="prospective">🔮 Ce qui change (lois en cours & budget 2027)</button>
+        <button class="set-row" data-go="programmes">🗳️ Programmes 2027 : impact sur moi</button>
         <div class="set-row set-row-toggle"><span>${store.premium ? '⭐ Premium actif' : '🔒 Version gratuite'}</span>${store.premium ? '' : '<span class="set-flag set-flag-soft">offres à venir</span>'}</div>
         <a class="set-row" href="/guides">📚 Nos guides (impôts, droits sociaux)</a>
       </div>
@@ -958,7 +1027,7 @@ function render() {
     'avis-import': screenAvisImport, 'avis-validation': screenAvisValidation,
     niches: screenNiches, droits: screenDroits, chiffrage: screenChiffrage,
     evenements: screenEvenements, 'evenement-detail': screenEvenementDetail,
-    prospective: screenProspective,
+    prospective: screenProspective, programmes: screenProgrammes,
   };
   app.innerHTML = (screens[store.route] || screenOnboarding)();
 }
@@ -1324,7 +1393,7 @@ async function boot() {
   store.route = store.profile ? 'bilan' : 'onboarding';
   // Raccourcis du manifeste (Android / écran d'accueil) : /?ecran=droits, chiffrage, etc.
   const ecran = new URLSearchParams(location.search).get('ecran');
-  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective'];
+  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective', 'programmes'];
   if (store.profile && ecran && raccourcis.includes(ecran)) store.route = ecran;
   render();
   try { history.replaceState(navState(), ''); } catch (_) {}

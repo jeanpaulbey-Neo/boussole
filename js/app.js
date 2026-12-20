@@ -1,7 +1,7 @@
 // OptiBoussole — app PWA d'éducation & d'orientation à l'optimisation financière.
 // SPEC : profilage (§5) → moteur d'orientation (§6) → micro-learning (§7).
 import { loadData } from './data.js';
-import { orienter, estimeTMI, badgeFraicheur, CATALOGUE, adequationNiches, adequationDroits, calcIR } from './engine.js';
+import { orienter, estimeTMI, badgeFraicheur, CATALOGUE, adequationNiches, adequationDroits, calcIR, BUILD } from './engine.js';
 import { parseAvisText, profilDepuisAvis } from './avis.js';
 
 const BANDEAU_LEGAL =
@@ -94,7 +94,7 @@ function bandeauLegal() {
 }
 function badge() {
   const { texte, alerte } = badgeFraicheur(store.data.fiscalParams, store.data.veille);
-  return `<div class="freshness">📅 ${esc(texte)} · v${esc(store.data.fiscalParams.version)}${alerte ? `<span class="freshness-alert">⚠️ ${esc(alerte)}</span>` : ''}</div>`;
+  return `<div class="freshness">📅 ${esc(texte)} · données v${esc(store.data.fiscalParams.version)} · app ${esc(BUILD)}${alerte ? `<span class="freshness-alert">⚠️ ${esc(alerte)}</span>` : ''}</div>`;
 }
 function tag(c) { return `<span class="tag tag-${c}">${TAGS[c].emoji} ${TAGS[c].label}</span>`; }
 function header(title, back) {
@@ -936,7 +936,7 @@ function screenSettings() {
         <a class="set-row" href="/guides">📚 Nos guides (impôts, droits sociaux)</a>
       </div>
       <h3 class="section-h">Sources &amp; données fiscales</h3>
-      <p class="set-meta">Cadre légal : ${esc(fp.cadre_legal)}<br>Revenus ${fp.annee_revenus} · déclaration ${fp.annee_declaration}<br>Version ${esc(fp.version)} · maj ${esc(fp.date_maj)} · chargé via <em>${esc(store.data.source)}</em></p>
+      <p class="set-meta">Cadre légal : ${esc(fp.cadre_legal)}<br>Revenus ${fp.annee_revenus} · déclaration ${fp.annee_declaration}<br>Données v${esc(fp.version)} · maj ${esc(fp.date_maj)} · chargé via <em>${esc(store.data.source)}</em><br>Version de l'app : <strong>${esc(BUILD)}</strong></p>
       <p class="set-meta">Sources officielles :</p>
       <p class="sources">${['Légifrance', 'BOFiP', 'service-public.fr', 'impots.gouv.fr', 'Urssaf', 'mesdroitssociaux.gouv.fr', 'caf.fr', 'France Travail'].map(srcLink).join('')}</p>
       <h3 class="section-h">Surveillance fiscale</h3>

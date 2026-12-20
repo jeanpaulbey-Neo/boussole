@@ -3,7 +3,7 @@
 // repli sur le cache, pour servir la version OTA la plus fraîche tout en restant lisible
 // hors-ligne (cohérent avec data.js qui cache aussi la dernière bonne valeur).
 
-const VERSION = 'boussole-v36';
+const VERSION = 'boussole-v37';
 const SHELL = [
   '/',
   '/index.html',
@@ -24,6 +24,7 @@ const SHELL = [
   '/shared/data/cases-declaration.json',
   '/shared/data/evenements-vie.json',
   '/shared/data/prospective-lois.json',
+  '/shared/data/programmes-2027.json',
   '/shared/data/sources.json',
 ];
 

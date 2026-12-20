@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E5C4A">
+<meta name="robots" content="index, follow">
+<title>Déclaration d'accessibilité — OptiBoussole</title>
+<meta name="description" content="Déclaration d'accessibilité d'OptiBoussole : niveau de conformité, référentiel, limitations connues et contact.">
+<link rel="canonical" href="https://optiboussole.fr/accessibilite.html">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 400 1.05rem/1.65 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #1a2a26; background: #f4f1ea;
+    padding: 2rem 1.25rem 4rem;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  a { color: #0E5C4A; }
+  a.retour { display: inline-block; margin-bottom: 1.5rem; font-weight: 600; text-decoration: none; }
+  a.retour:focus-visible, a:focus-visible { outline: 3px solid #0E5C4A; outline-offset: 2px; border-radius: 6px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: .2rem 0 1rem; }
+  h2 { font-size: 1.3rem; margin: 2rem 0 .6rem; }
+  ul { padding-left: 1.2rem; }
+  li { margin: .35rem 0; }
+  .maj { color: #4a5a55; font-size: .95rem; }
+  .ok { color: #0E5C4A; font-weight: 600; }
+  .encart { background: #fff; border: 1px solid #d9d2c4; border-radius: 14px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e7ece9; background: #0f1512; }
+    a, a.retour { color: #7CE7C7; }
+    a.retour:focus-visible, a:focus-visible { outline-color: #7CE7C7; }
+    .maj { color: #9fb0aa; }
+    .ok { color: #7CE7C7; }
+    .encart { background: #16201c; border-color: #27342e; }
+  }
+  @media (forced-colors: active) {
+    a:focus-visible { outline: 3px solid Highlight; }
+    .encart { border: 1px solid CanvasText; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="retour" href="/">← Retour à OptiBoussole</a>
+  <h1>Déclaration d'accessibilité</h1>
+  <p class="maj">Dernière mise à jour : 21 décembre 2026.</p>
+
+  <p>OptiBoussole s'engage à rendre son application accessible au plus grand nombre,
+  conformément au <strong>European Accessibility Act</strong> (directive (UE) 2019/882),
+  à la norme européenne <strong>EN 301 549</strong> et au référentiel
+  <strong>RGAA</strong>, qui s'appuient sur les critères <strong>WCAG 2.1 niveau AA</strong>.</p>
+
+  <h2>État de conformité</h2>
+  <p>OptiBoussole est <strong>partiellement conforme</strong> aux critères WCAG 2.1 AA.
+  « Partiellement conforme » signifie que l'essentiel des contenus respecte le référentiel,
+  mais qu'un audit complet n'a pas encore été mené et que des non-conformités résiduelles
+  peuvent subsister.</p>
+
+  <h2>Mesures d'accessibilité déjà en place</h2>
+  <ul>
+    <li>Navigation au clavier complète, avec un <strong>focus toujours visible</strong>.</li>
+    <li>Un <strong>lien d'évitement</strong> « Aller au contenu » en début de page.</li>
+    <li>Structure sémantique (titres, zones <em>bannière</em>, <em>navigation</em>, <em>contenu principal</em>) et noms accessibles sur les boutons et champs.</li>
+    <li>Déplacement du focus et annonce du titre à chaque changement d'écran (application monopage).</li>
+    <li>Prise en charge du <strong>thème sombre</strong>, du <strong>mode contraste forcé</strong> (Windows) et de la préférence « <strong>mouvement réduit</strong> ».</li>
+    <li>Cibles tactiles d'au moins 44 px, texte redimensionnable (zoom navigateur jusqu'à 200 %).</li>
+    <li>Contenu de repli lisible lorsque JavaScript est désactivé.</li>
+  </ul>
+
+  <h2>Contenus non accessibles / limitations connues</h2>
+  <ul>
+    <li>La lecture automatique d'un avis d'impôt par reconnaissance de caractères (OCR) peut
+    produire des résultats variables ; une <strong>saisie manuelle</strong> accessible est toujours proposée en alternative.</li>
+    <li>Certains contrastes de couleurs secondaires et libellés restent à vérifier lors d'un audit complet.</li>
+    <li>Les documents et simulateurs externes liés (impots.gouv.fr, mesdroitssociaux.gouv.fr…)
+    relèvent de l'accessibilité de leurs éditeurs respectifs.</li>
+  </ul>
+
+  <h2>Technologies utilisées</h2>
+  <p>HTML, CSS, JavaScript (application web progressive). L'accessibilité est visée sur les
+  navigateurs récents avec un lecteur d'écran à jour.</p>
+
+  <h2>Retour d'information et contact</h2>
+  <p>Vous constatez un défaut d'accessibilité vous empêchant d'accéder à un contenu ou à une
+  fonctionnalité ? Signalez-le pour qu'une alternative vous soit proposée :</p>
+  <p class="encart">✉️ <a href="mailto:contact@optiboussole.fr">contact@optiboussole.fr</a><br>
+  <span class="maj">(Adresse de contact à confirmer par l'éditeur.)</span></p>
+
+  <h2>Voies de recours</h2>
+  <p>Si une réclamation reste sans réponse satisfaisante, vous pouvez saisir le
+  <strong>Défenseur des droits</strong> (<a href="https://www.defenseurdesdroits.fr" target="_blank" rel="noopener">defenseurdesdroits.fr</a>).</p>
+
+  <p class="maj" style="margin-top:2.5rem">Cette déclaration pourra être complétée après un audit
+  d'accessibilité formel. OptiBoussole reste une application <strong>pédagogique et d'orientation</strong> ;
+  elle ne fournit pas de conseil personnalisé.</p>
+</main>
+</body>
+</html>

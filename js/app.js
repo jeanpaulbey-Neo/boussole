@@ -152,8 +152,8 @@ function screenOnboarding() {
           ${feat('🗂️', 'Niches fiscales', "Panorama classé selon ton profil, sources officielles à l'appui.")}
           ${feat('🤝', 'Droits sociaux', 'Estimation CAF / RSA / APL via le moteur public OpenFisca.')}
           ${feat('🔀', 'Événements de vie', "Naissance, déménagement, perte d'emploi, retraite…")}
+          ${feat('🔮', 'Ce qui change', 'Les lois en cours et le budget à venir, avec leur degré de certitude.')}
           ${feat('📋', 'Cases de déclaration', 'Où reporter chaque dispositif sur ta 2042.')}
-          ${feat('💶', 'Chiffrage réel', "Économie d'un versement PER, à partir de ton avis (lu sur l'appareil).")}
         </div>
       </section>
 
@@ -264,6 +264,7 @@ function screenBilan() {
   body += `<button class="btn-ghost" data-go="droits">🤝 Explorer mes droits sociaux (CAF, aides…)</button>`;
   body += `<button class="btn-ghost" data-go="chiffrage">💶 Chiffrer mes économies en euros réels</button>`;
   body += `<button class="btn-ghost" data-go="evenements">🔀 J'ai un événement de vie (naissance, déménagement…)</button>`;
+  body += `<button class="btn-ghost" data-go="prospective">🔮 Ce qui change — lois en cours & budget 2027</button>`;
 
   return `<div class="screen">${header('Ton bilan d\'orientation')}
     <div class="scroll">
@@ -772,6 +773,62 @@ function screenEvenementDetail() {
   </div>`;
 }
 
+// ── Prospective « Ce qui change » : lois en cours & budget à venir ────────────
+// Données versionnées prospective-lois.json. 100 % pédagogique : on compile les mesures
+// votées ou en discussion, leur DEGRÉ DE CERTITUDE et leur CONSÉQUENCE concrète pour
+// l'utilisateur. Jamais de conseil, jamais de spéculation chiffrée sur un texte non voté :
+// chaque item porte son statut et ses sources, à vérifier sur Légifrance / impots.gouv.fr.
+const PROSP_SENS = {
+  FAVORABLE: { txt: '↗ Plutôt favorable', cls: 'niche-ok' },
+  DEFAVORABLE: { txt: '↘ Plutôt défavorable', cls: 'niche-cond' },
+  NEUTRE: { txt: '→ Sans impact direct', cls: 'niche-na' },
+};
+
+function libelleCertitude(niveau) {
+  const ech = (store.data.prospective && store.data.prospective.echelle_certitude) || [];
+  const e = ech.find((x) => x.niveau === niveau);
+  return e ? `${e.emoji} ${esc(e.label)}` : esc(niveau);
+}
+
+function prospCard(it) {
+  const s = PROSP_SENS[it.sens] || PROSP_SENS.NEUTRE;
+  return `<article class="niche-card ${s.cls}">
+    <div class="niche-head"><span class="niche-statut">${libelleCertitude(it.certitude)}</span>${it.domaine ? `<span class="niche-type">${esc(it.domaine)}</span>` : ''}</div>
+    <h3>${esc(it.titre)}</h3>
+    <p class="niche-raison">📅 ${esc(it.dateEffet)} · <strong>${s.txt}</strong></p>
+    <p class="niche-principe">${esc(it.resume)}</p>
+    <div class="calc-box"><span class="calc-label">Pour toi</span><p>${esc(it.consequence)}</p></div>
+    ${it.concernes ? `<p class="niche-raison">👥 ${esc(it.concernes)}</p>` : ''}
+    <p class="niche-src">${(it.sources || []).map(srcLink).join('')}</p>
+  </article>`;
+}
+
+function screenProspective() {
+  const p = (store.data && store.data.prospective) || { items: [] };
+  if (!p.items || !p.items.length) {
+    return `<div class="screen">${header('Ce qui change', 'bilan')}
+      <div class="scroll"><p class="empty">La veille des lois en cours n'est pas disponible hors-ligne pour le moment. Reconnecte-toi pour la charger.</p>${bandeauLegal()}</div>${tabbar()}</div>`;
+  }
+  const ctx = p.contexte;
+  const ctxBloc = ctx
+    ? `<div class="veille-box">🏛️ <strong>${esc(ctx.titre)}</strong><br>${esc(ctx.texte)}<br><span class="niche-src">${(ctx.source ? ctx.source.split(' ; ') : []).map(srcLink).join('')}</span></div>`
+    : '';
+  const legende = (p.echelle_certitude || [])
+    .map((e) => `<li><strong>${e.emoji} ${esc(e.label)}</strong> — ${esc(e.sens)}</li>`).join('');
+  const cards = p.items.map(prospCard).join('');
+  return `<div class="screen">${header('Ce qui change', 'bilan')}
+    <div class="scroll">
+      <div class="freshness">🔮 Prospective — maj ${esc(p.date_maj)} · v${esc(p.version)}</div>
+      <p class="lib-intro">Les évolutions fiscales et sociales <strong>en cours</strong>, leur <strong>degré de certitude</strong> et ce qu'elles changent concrètement pour toi. Ce n'est pas un conseil : c'est une veille, à vérifier aux sources officielles.</p>
+      ${ctxBloc}
+      ${legende ? `<details class="prosp-legende"><summary>Comment lire le degré de certitude ?</summary><ul class="niche-cond">${legende}</ul></details>` : ''}
+      <div class="niche-list">${cards}</div>
+      ${bandeauLegal()}
+    </div>
+    ${tabbar()}
+  </div>`;
+}
+
 // ── Chiffrage personnel en euros réels ───────────────────────
 // Quand l'avis est chargé, on dispose du revenu net imposable, des parts et de la TMI
 // EXACTS : on recalcule l'IR par le barème (engine.calcIR) et on simule l'économie d'un
@@ -874,6 +931,7 @@ function screenSettings() {
       <div class="set-group">
         <button class="set-row" data-action="restart">🔄 Refaire mon profil</button>
         <button class="set-row" data-go="avis-import">📄 Importer mon avis d'impôt ${store.profile && store.profile.sourceAvis ? '<span class="set-flag">✓ chiffres exacts actifs</span>' : '<span class="set-flag set-flag-soft">affiner le bilan</span>'}</button>
+        <button class="set-row" data-go="prospective">🔮 Ce qui change (lois en cours & budget 2027)</button>
         <div class="set-row set-row-toggle"><span>${store.premium ? '⭐ Premium actif' : '🔒 Version gratuite'}</span>${store.premium ? '' : '<span class="set-flag set-flag-soft">offres à venir</span>'}</div>
         <a class="set-row" href="/guides">📚 Nos guides (impôts, droits sociaux)</a>
       </div>
@@ -900,6 +958,7 @@ function render() {
     'avis-import': screenAvisImport, 'avis-validation': screenAvisValidation,
     niches: screenNiches, droits: screenDroits, chiffrage: screenChiffrage,
     evenements: screenEvenements, 'evenement-detail': screenEvenementDetail,
+    prospective: screenProspective,
   };
   app.innerHTML = (screens[store.route] || screenOnboarding)();
 }
@@ -1265,7 +1324,7 @@ async function boot() {
   store.route = store.profile ? 'bilan' : 'onboarding';
   // Raccourcis du manifeste (Android / écran d'accueil) : /?ecran=droits, chiffrage, etc.
   const ecran = new URLSearchParams(location.search).get('ecran');
-  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings'];
+  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective'];
   if (store.profile && ecran && raccourcis.includes(ecran)) store.route = ecran;
   render();
   try { history.replaceState(navState(), ''); } catch (_) {}

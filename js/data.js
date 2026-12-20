@@ -29,6 +29,7 @@ const FALLBACK = {
   veille: { date_maj: '2026-05-30', plf_en_cours: false, surveillances: [] },
   modules: { version: '2026.1-bundled', modules: [] },
   prospective: { version: '2027.0-bundled', date_maj: '2026-12-20', contexte: null, echelle_certitude: [], items: [] },
+  programmes: { version: '2027.0-bundled', date_maj: '2026-12-21', echelle_provenance: [], themes: [], mesures: [] },
 };
 
 const EXPECTED_KEYS = ['bareme_ir', 'credit_emploi_domicile', 'frais_reels', 'dons', 'epargne_salariale', 'per', 'assurance_vie', 'pea'];
@@ -108,9 +109,24 @@ async function fetchProspectiveSafe() {
   }
 }
 
+// Programmes 2027 (mesures annoncées des candidats) : optionnel. Retourne le document
+// complet { version, date_maj, echelle_provenance, themes, mesures, ... }.
+async function fetchProgrammesSafe() {
+  try {
+    const d = await fetchJson('programmes-2027');
+    return {
+      version: d.version || '', date_maj: d.date_maj || '',
+      avertissement: d._avertissement || '', neutralite: d.neutralite || '',
+      echelle_provenance: d.echelle_provenance || [], themes: d.themes || [], mesures: d.mesures || [],
+    };
+  } catch (_) {
+    return { version: '', date_maj: '', avertissement: '', neutralite: '', echelle_provenance: [], themes: [], mesures: [] };
+  }
+}
+
 export async function loadData() {
   try {
-    const [fiscalParams, veille, modulesDoc, nichesDoc, droitsDoc, casesDoc, eventsDoc, sourcesIndex, prospectiveDoc] = await Promise.all([
+    const [fiscalParams, veille, modulesDoc, nichesDoc, droitsDoc, casesDoc, eventsDoc, sourcesIndex, prospectiveDoc, programmesDoc] = await Promise.all([
       fetchJson('fiscal-params'),
       fetchJson('veille-fiscale'),
       fetchJson('modules'),
@@ -120,6 +136,7 @@ export async function loadData() {
       fetchEvenementsSafe(),
       fetchSourcesSafe(),
       fetchProspectiveSafe(),
+      fetchProgrammesSafe(),
     ]);
     verifierIntegrite(fiscalParams);
     const data = {
@@ -129,17 +146,18 @@ export async function loadData() {
       casesDeclaration: casesDoc.cases, casesVersion: casesDoc.version,
       evenements: eventsDoc.evenements, evenementsVersion: eventsDoc.version,
       prospective: prospectiveDoc,
+      programmes: programmesDoc,
       sourcesIndex,
       source: 'reseau',
     };
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ fiscalParams, veille, modulesDoc, nichesDoc, droitsDoc, casesDoc, eventsDoc, sourcesIndex, prospectiveDoc }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ fiscalParams, veille, modulesDoc, nichesDoc, droitsDoc, casesDoc, eventsDoc, sourcesIndex, prospectiveDoc, programmesDoc }));
     return data;
   } catch (e) {
     console.warn('[data] fetch réseau échoué, tentative cache local :', e.message);
     const cached = localStorage.getItem(CACHE_KEY);
     if (cached) {
       try {
-        const { fiscalParams, veille, modulesDoc, nichesDoc, droitsDoc, casesDoc, eventsDoc, sourcesIndex, prospectiveDoc } = JSON.parse(cached);
+        const { fiscalParams, veille, modulesDoc, nichesDoc, droitsDoc, casesDoc, eventsDoc, sourcesIndex, prospectiveDoc, programmesDoc } = JSON.parse(cached);
         verifierIntegrite(fiscalParams);
         return {
           fiscalParams, veille, modules: modulesDoc.modules || [],
@@ -149,12 +167,13 @@ export async function loadData() {
           casesDeclaration: (casesDoc && casesDoc.cases) || {}, casesVersion: (casesDoc && casesDoc.version) || '',
           evenements: (eventsDoc && eventsDoc.evenements) || [], evenementsVersion: (eventsDoc && eventsDoc.version) || '',
           prospective: prospectiveDoc || { version: '', date_maj: '', contexte: null, echelle_certitude: [], items: [] },
+          programmes: programmesDoc || { version: '', date_maj: '', avertissement: '', neutralite: '', echelle_provenance: [], themes: [], mesures: [] },
           sourcesIndex: sourcesIndex || [],
           source: 'cache',
         };
       } catch (_) { /* tombe sur le fallback */ }
     }
     console.warn('[data] aucun cache, utilisation du fallback bundlé');
-    return { fiscalParams: FALLBACK.fiscalParams, veille: FALLBACK.veille, modules: FALLBACK.modules, niches: [], nichesCategories: [], droits: [], droitsCategories: [], droitsSimulateur: '', casesDeclaration: {}, casesVersion: '', evenements: [], evenementsVersion: '', prospective: FALLBACK.prospective, sourcesIndex: [], source: 'fallback' };
+    return { fiscalParams: FALLBACK.fiscalParams, veille: FALLBACK.veille, modules: FALLBACK.modules, niches: [], nichesCategories: [], droits: [], droitsCategories: [], droitsSimulateur: '', casesDeclaration: {}, casesVersion: '', evenements: [], evenementsVersion: '', prospective: FALLBACK.prospective, programmes: FALLBACK.programmes, sourcesIndex: [], source: 'fallback' };
   }
 }

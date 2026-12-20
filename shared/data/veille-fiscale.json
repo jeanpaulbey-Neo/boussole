@@ -1,53 +1,63 @@
 {
-  "date_maj": "2026-05-30",
-  "plf_en_cours": false,
+  "date_maj": "2026-12-20",
+  "plf_en_cours": true,
+  "plf_contexte": "Budget 2027 (PLF + PLFSS) définitivement adopté le 18/12/2026 via 49.3, en attente du Conseil constitutionnel. Détail et conséquences : écran « Ce qui change » (prospective-lois.json).",
   "_regle_affichage": "Si un levier du bilan correspond à une surveillance ELEVEE ou RECURRENTE, afficher une puce discrète « ⚠️ Règle susceptible d'évoluer ([horizon]). Montant à jour pour [année]. » — jamais alarmiste, jamais spéculatif sur le chiffre futur.",
   "surveillances": [
     {
       "parametre": "credit_emploi_domicile",
       "leviers": ["credit_domicile"],
-      "nature_risque": "Baisse du taux (50% → 40/30/25%) et/ou du plafond (12 000 → 10 000 €) ; possible progressivité selon revenu. 2e niche la plus coûteuse (~5–6,85 Md€) → cible récurrente.",
-      "statut_actuel": "Maintenu en l'état pour 2026",
-      "probabilite_evolution": "ELEVEE",
-      "horizon": "PLF 2027",
-      "nuance": "La ministre des Comptes publics a évoqué préserver le taux pour la garde d'enfant et les personnes âgées.",
-      "source": "Assemblée nationale (amendements PLF) ; La finance pour tous ; Meilleurtaux"
-    },
-    {
-      "parametre": "quotient_familial_majoration_enfants",
-      "leviers": ["parts_fiscales"],
-      "nature_risque": "Recul de l'âge de l'enfant (14 → 18 ans) ouvrant droit à la majoration pour familles de 2 enfants et +.",
-      "statut_actuel": "Non tranché",
+      "nature_risque": "Baisse du taux (50% → 40/30/25%) et/ou du plafond (12 000 → 10 000 €) régulièrement proposée. 2e niche la plus coûteuse (~7 Md€) → cible récurrente des débats budgétaires.",
+      "statut_actuel": "Maintenu à 50 % — présenté comme sanctuarisé dans le budget 2027",
       "probabilite_evolution": "MOYENNE",
-      "horizon": "PLF 2027",
-      "source": "La finance pour tous (PLF 2026)"
+      "horizon": "PLF 2028 et suivants",
+      "nuance": "Le gouvernement a mis en avant la préservation du crédit pour les services à la personne (garde d'enfant, aide aux personnes âgées).",
+      "source": "placement.meilleurtaux.com ; cabinet Kohen (budget 2027)"
     },
     {
-      "parametre": "reduction_frais_scolarite",
+      "parametre": "abattement_10pct_pensions",
       "leviers": [],
-      "nature_risque": "Suppression proposée de la réduction d'impôt pour frais de scolarité (collège/lycée/sup).",
-      "statut_actuel": "Proposé, non tranché",
-      "probabilite_evolution": "MOYENNE",
-      "horizon": "PLF 2027",
-      "source": "La finance pour tous"
+      "nature_risque": "Abaissement du plafond de l'abattement de 10 % sur les pensions (vers ~3 000 € par foyer) dans le budget 2027 — hausse d'impôt pour les pensions élevées.",
+      "statut_actuel": "Dans le budget 2027 adopté (à confirmer après Conseil constitutionnel)",
+      "probabilite_evolution": "ELEVEE",
+      "horizon": "revenus 2026, déclaration 2027",
+      "source": "toutsurmesfinances.com (PLF 2027) ; à recouper sur le texte"
+    },
+    {
+      "parametre": "gel_apl_prime_activite",
+      "leviers": [],
+      "nature_risque": "Non-revalorisation (gel) des APL et de la prime d'activité en 2027 malgré l'inflation — légère perte de pouvoir d'achat pour les bénéficiaires.",
+      "statut_actuel": "Prévu dans le budget 2027 (à confirmer sur décrets)",
+      "probabilite_evolution": "ELEVEE",
+      "horizon": "2027",
+      "source": "toutsurmesfinances.com (PLF 2027)"
     },
     {
       "parametre": "bareme_ir_indexation",
       "leviers": [],
-      "nature_risque": "Débat annuel gel vs indexation du barème. 2026 = indexé +0,9%. Un gel futur augmenterait l'impôt à revenu constant.",
-      "statut_actuel": "Indexé pour 2026",
+      "nature_risque": "Débat annuel gel vs indexation du barème. 2026 = indexé +0,9% ; 2027 = indexé +2,1% (gel écarté). Un gel futur augmenterait l'impôt à revenu constant.",
+      "statut_actuel": "Indexé +2,1% pour les revenus 2026 (budget 2027)",
       "probabilite_evolution": "RECURRENTE",
       "horizon": "chaque PLF (octobre)",
-      "source": "service-public.fr ; débats PLF"
+      "source": "LégiFiscal (PLF 2027) ; economie.gouv.fr"
     },
     {
-      "parametre": "dons_coluche_remboursable",
-      "leviers": ["dons"],
-      "nature_risque": "Passage possible en crédit d'impôt remboursable (bénéfice étendu aux non-imposables) — à confirmer sur texte définitif/BOFiP.",
-      "statut_actuel": "Plafond 75% doublé à 2 000 € confirmé ; nature (réduction vs crédit) à confirmer",
-      "probabilite_evolution": "A_CONFIRMER",
-      "horizon": "déclaration 2026",
-      "source": "Les Petites Pierres ; service-public.fr (à recouper)"
+      "parametre": "cdhr_hauts_revenus",
+      "leviers": [],
+      "nature_risque": "Contribution différentielle sur les hauts revenus (imposition minimale ~20 %) prorogée pour les revenus 2026. Concerne les très hauts revenus (> 250 000 € / 500 000 €).",
+      "statut_actuel": "Prorogée (budget 2027)",
+      "probabilite_evolution": "MOYENNE",
+      "horizon": "revenus 2026",
+      "source": "Sénat (PLF 2027) ; Mayer Brown"
+    },
+    {
+      "parametre": "lmnp_amortissements",
+      "leviers": [],
+      "nature_risque": "Évolution des règles d'amortissement du statut LMNP (location meublée), dans la continuité de la réintégration des amortissements à la plus-value (LF 2025).",
+      "statut_actuel": "En discussion — contours non stabilisés",
+      "probabilite_evolution": "MOYENNE",
+      "horizon": "2027",
+      "source": "lmnp-facile.fr ; à confirmer"
     }
   ]
 }

@@ -3,15 +3,18 @@
 // repli sur le cache, pour servir la version OTA la plus fraîche tout en restant lisible
 // hors-ligne (cohérent avec data.js qui cache aussi la dernière bonne valeur).
 
-const VERSION = 'boussole-v35';
+const VERSION = 'boussole-v36';
 const SHELL = [
   '/',
   '/index.html',
   '/css/styles.css',
+  '/css/a11y.css',
   '/js/app.js',
   '/js/engine.js',
   '/js/data.js',
   '/js/avis.js',
+  '/js/a11y.js',
+  '/accessibilite.html',
   '/manifest.webmanifest',
   '/shared/data/fiscal-params.json',
   '/shared/data/veille-fiscale.json',

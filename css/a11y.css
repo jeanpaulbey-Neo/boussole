@@ -1,0 +1,107 @@
+/* Accessibilité — WCAG 2.1 AA / EN 301 549 / European Accessibility Act.
+   Feuille dédiée, chargée après styles.css : elle complète/renforce sans réécrire le thème.
+   Objectifs : navigation clavier, focus toujours visible, contraste forcé (Windows),
+   cibles tactiles suffisantes, et utilitaires pour lecteurs d'écran. */
+
+/* ── Lien d'évitement (WCAG 2.4.1 Contournement de blocs) ───────────────── */
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  margin: 8px;
+  padding: 12px 18px;
+  background: #0E5C4A;
+  color: #fff;
+  font: 600 1rem/1.2 'Manrope', system-ui, sans-serif;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  transform: translateY(-150%);
+  transition: transform .15s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ── Utilitaire « réservé au lecteur d'écran » ──────────────────────────── */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Focus toujours visible et net au clavier (WCAG 2.4.7 / 2.4.11) ─────── */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #0E5C4A;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* En thème sombre, un anneau clair reste visible sur fond foncé. */
+@media (prefers-color-scheme: dark) {
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline-color: #7CE7C7;
+  }
+}
+/* La zone de contenu rendue focusable (focus programmatique au changement d'écran)
+   ne doit PAS afficher d'anneau : le focus y est déplacé pour annoncer le titre,
+   pas pour signaler une cible interactive. */
+[role="main"]:focus,
+.scroll:focus { outline: none; }
+
+/* ── Mode contraste forcé (Windows « contraste élevé ») ─────────────────── */
+@media (forced-colors: active) {
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+  /* Garantit une bordure visible sur les cartes/boutons quand les couleurs sont remplacées. */
+  .lever-card, .niche-card, .lib-card, .btn-primary, .btn-ghost, .set-row, .tab {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ── Cibles tactiles suffisantes (WCAG 2.5.8, cible AA 24px ; on vise 44px) ── */
+.icon-btn, .tab, .btn-small, .quiz-opt, .option, .set-row {
+  min-height: 44px;
+}
+.icon-btn { min-width: 44px; }
+
+/* ── Respect du mouvement réduit (WCAG 2.3.3) — filet de sécurité global ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Zone de contenu : marge de défilement sous la barre d'onglets ──────── */
+[role="main"] { scroll-margin-top: 8px; }

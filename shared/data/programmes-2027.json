@@ -1,0 +1,185 @@
+{
+  "version": "2027.0-draft1",
+  "date_maj": "2026-12-21",
+  "_avertissement": "Panorama NEUTRE et PÉDAGOGIQUE. OptiBoussole ne soutient aucun candidat, ne recommande aucun vote et ne porte aucun jugement sur ces mesures. Il s'agit de propositions PUBLIQUEMENT ANNONCÉES, rapportées par des comparatifs de presse : aucun programme présidentiel 2027 n'est finalisé à ce jour, les positions évoluent et se contredisent parfois. Chaque mesure indique sa PROVENANCE et reste À CONFIRMER sur les sources officielles de chaque candidat/parti. Rien ici n'est un conseil.",
+  "neutralite": "Les forces politiques sont présentées sans ordre de préférence (tri alphabétique par source). Les mesures retenues couvrent l'éventail déclaré ; l'absence d'une mesure ne signifie pas une prise de position.",
+  "echelle_provenance": [
+    { "code": "PROGRAMME", "emoji": "📘", "label": "Programme officiel", "sens": "Figure dans un programme publié par le candidat ou le parti." },
+    { "code": "ANNONCE", "emoji": "🎤", "label": "Annonce (candidat / équipe)", "sens": "Déclaration publique d'un candidat ou de son équipe, hors programme consolidé." },
+    { "code": "POSITION_PARTI", "emoji": "🏳️", "label": "Position de parti", "sens": "Position d'un parti (ex. contre-budget, motion), pas forcément reprise telle quelle par le candidat." }
+  ],
+  "themes": [
+    { "id": "IR", "titre": "Impôt sur le revenu" },
+    { "id": "PATRIMOINE", "titre": "Patrimoine & fortune (IFI, succession)" },
+    { "id": "RETRAITE", "titre": "Retraites" },
+    { "id": "AIDES", "titre": "Aides sociales" },
+    { "id": "CONSO", "titre": "Consommation (TVA)" }
+  ],
+  "mesures": [
+    {
+      "id": "ir_lfi_14tranches",
+      "theme": "IR",
+      "source": "La France insoumise (J.-L. Mélenchon)",
+      "provenance": "PROGRAMME",
+      "statut": "À confirmer sur le programme consolidé",
+      "mesure": "Barème de l'impôt sur le revenu à 14 tranches et suppression de la « flat tax » (prélèvement forfaitaire unique de 30 % sur les revenus du capital).",
+      "pourToi": "Un barème plus progressif modifierait l'impôt surtout aux extrêmes (très bas et très hauts revenus). La fin de la flat tax augmenterait l'imposition des revenus de placements (dividendes, intérêts, plus-values).",
+      "concerne": ["imposable", "patrimoine"],
+      "sources": ["Civiqo (comparatif 2027)", "Repère 2027"]
+    },
+    {
+      "id": "ir_lr_flattax",
+      "theme": "IR",
+      "source": "Les Républicains (B. Retailleau)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Aucun impôt nouveau sur le quinquennat et maintien de la « flat tax ».",
+      "pourToi": "Stabilité de l'imposition des revenus du capital (flat tax conservée). Pas de hausse d'impôt annoncée pour les ménages.",
+      "concerne": ["imposable", "patrimoine"],
+      "sources": ["FranceTransactions (comparatif 2027)", "République 2027"]
+    },
+    {
+      "id": "patr_rn_iff",
+      "theme": "PATRIMOINE",
+      "source": "Rassemblement national (M. Le Pen)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Remplacer l'IFI (impôt sur la fortune immobilière) par un impôt sur la fortune financière, et baisser les impôts de production.",
+      "pourToi": "Concerne surtout les patrimoines importants : l'immobilier sortirait de l'assiette, les placements financiers y entreraient. Sans effet pour la très grande majorité des foyers.",
+      "concerne": ["patrimoine"],
+      "sources": ["FranceTransactions (comparatif 2027)"]
+    },
+    {
+      "id": "patr_lfi_isf",
+      "theme": "PATRIMOINE",
+      "source": "La France insoumise (J.-L. Mélenchon)",
+      "provenance": "PROGRAMME",
+      "statut": "À confirmer",
+      "mesure": "Rétablir un ISF renforcé avec un volet climatique. (Un impôt plancher de 2 % sur les patrimoines > 100 M€ est, lui, porté par le contre-budget socialiste — provenance distincte.)",
+      "pourToi": "Vise les hauts patrimoines. Sans effet pour la plupart des foyers.",
+      "concerne": ["patrimoine"],
+      "sources": ["Civiqo (comparatif 2027)", "République 2027"]
+    },
+    {
+      "id": "patr_horizons_ifi",
+      "theme": "PATRIMOINE",
+      "source": "Horizons (É. Philippe)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Supprimer l'IFI sur les logements loués en longue durée ; engagement de ne créer ni impôt ni norme nouvelle.",
+      "pourToi": "Concerne les propriétaires bailleurs soumis à l'IFI. Sans effet pour les foyers non assujettis à l'IFI.",
+      "concerne": ["patrimoine"],
+      "sources": ["FranceTransactions (comparatif 2027)"]
+    },
+    {
+      "id": "patr_reconquete_succession",
+      "theme": "PATRIMOINE",
+      "source": "Reconquête (É. Zemmour)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Supprimer les droits de succession et l'IFI.",
+      "pourToi": "La fin des droits de succession concernerait les héritages aujourd'hui taxés (au-delà des abattements). La suppression de l'IFI vise les hauts patrimoines.",
+      "concerne": ["patrimoine"],
+      "sources": ["FranceTransactions (comparatif 2027)"]
+    },
+    {
+      "id": "retraite_rn",
+      "theme": "RETRAITE",
+      "source": "Rassemblement national",
+      "provenance": "ANNONCE",
+      "statut": "Sources divergentes — à confirmer",
+      "mesure": "Âge de départ débattu selon les versions (retour à 60 ans pour les carrières longues ; âge d'équilibre autour de 65 ans selon d'autres documents) et introduction d'une part de capitalisation.",
+      "pourToi": "Toucherait l'âge/les conditions de ton départ à la retraite. Les versions rapportées diffèrent : à vérifier sur le programme officiel avant toute conclusion.",
+      "concerne": ["retraite", "tous"],
+      "sources": ["Carriva (comparatif retraites 2027)", "Komune Média"]
+    },
+    {
+      "id": "retraite_ps",
+      "theme": "RETRAITE",
+      "source": "Parti socialiste (soutien R. Glucksmann)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Abroger la réforme de 2023, retour à 62 ans avec 43 annuités, réduction en cas de pénibilité, sans capitalisation.",
+      "pourToi": "Avancerait l'âge légal à 62 ans. Concerne surtout les actifs qui n'ont pas encore liquidé leur retraite.",
+      "concerne": ["retraite", "tous"],
+      "sources": ["Carriva (comparatif retraites 2027)"]
+    },
+    {
+      "id": "retraite_lfi",
+      "theme": "RETRAITE",
+      "source": "La France insoumise (J.-L. Mélenchon)",
+      "provenance": "PROGRAMME",
+      "statut": "À confirmer",
+      "mesure": "Retour à 62 ans puis 60 ans pour 40 annuités, financé par une hausse des cotisations.",
+      "pourToi": "Abaisserait l'âge de départ. Concerne les actifs ; la hausse des cotisations peut affecter le salaire net.",
+      "concerne": ["retraite", "tous"],
+      "sources": ["Carriva (comparatif retraites 2027)"]
+    },
+    {
+      "id": "retraite_lr",
+      "theme": "RETRAITE",
+      "source": "Les Républicains (B. Retailleau)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Âge minimal 63 ans avec décote, taux plein automatique à 65 ans (indexé sur l'espérance de vie) et part de capitalisation pour les jeunes actifs.",
+      "pourToi": "Décalerait l'âge du taux plein. Concerne surtout les actifs, davantage les plus jeunes.",
+      "concerne": ["retraite", "tous"],
+      "sources": ["Carriva (comparatif retraites 2027)"]
+    },
+    {
+      "id": "retraite_renaissance",
+      "theme": "RETRAITE",
+      "source": "Renaissance (G. Attal)",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Faire porter l'effort sur la durée de cotisation plutôt que sur l'âge, et développer l'épargne retraite.",
+      "pourToi": "Jouerait sur le nombre de trimestres requis plutôt que sur l'âge légal. Concerne les actifs.",
+      "concerne": ["retraite", "tous"],
+      "sources": ["Komune Média (comparatif retraites 2027)"]
+    },
+    {
+      "id": "retraite_min1200",
+      "theme": "RETRAITE",
+      "source": "Plusieurs forces (Glucksmann, Le Pen/Bardella, Mélenchon…)",
+      "provenance": "ANNONCE",
+      "statut": "Convergence partielle — à confirmer",
+      "mesure": "Minimum de pension porté à 1 200 € net (périmètre et conditions variables selon les candidats).",
+      "pourToi": "Si tu es retraité à faible pension, un relèvement du minimum augmenterait ton revenu. Les conditions (carrière complète ou non) varient.",
+      "concerne": ["retraite"],
+      "sources": ["Carriva (comparatif retraites 2027)"]
+    },
+    {
+      "id": "aides_rn_preference",
+      "theme": "AIDES",
+      "source": "Rassemblement national",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "« Préférence nationale » dans l'accès à certaines aides sociales et au logement social ; durcissement du regroupement familial.",
+      "pourToi": "Modifierait les conditions d'accès à des aides selon la nationalité. Mesure juridiquement très débattue (constitutionnalité, droit européen).",
+      "concerne": ["aides"],
+      "sources": ["Euodia (programmes économiques 2027)"]
+    },
+    {
+      "id": "aides_renaissance_anneeblanche",
+      "theme": "AIDES",
+      "source": "Renaissance / camp central",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "« Année blanche » (gel) sur certaines prestations sociales, en préservant les petites retraites, pour réduire la dépense.",
+      "pourToi": "Un gel freinerait la revalorisation de certaines aides : à inflation élevée, légère perte de pouvoir d'achat pour les bénéficiaires concernés.",
+      "concerne": ["aides"],
+      "sources": ["Euodia (programmes économiques 2027)"]
+    },
+    {
+      "id": "conso_rn_tva_energie",
+      "theme": "CONSO",
+      "source": "Rassemblement national",
+      "provenance": "ANNONCE",
+      "statut": "À confirmer",
+      "mesure": "Baisser la TVA sur l'énergie à 5,5 %.",
+      "pourToi": "Réduirait la TVA sur l'électricité/le gaz : allègement sur les factures d'énergie, pour tous les ménages.",
+      "concerne": ["tous"],
+      "sources": ["FranceTransactions (comparatif 2027)"]
+    }
+  ]
+}

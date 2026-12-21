@@ -1,9 +1,8 @@
 // Service worker — offline-first du socle (SPEC §1 « offline-first pour le contenu déjà chargé »).
 // App shell + JS : cache-first. Données fiscales (/shared/data) : network-first avec
-// repli sur le cache, pour servir la version OTA la plus fraîche tout en restant lisible
-// hors-ligne (cohérent avec data.js qui cache aussi la dernière bonne valeur).
+// repli sur le cache. Les /api/* ne sont JAMAIS mis en cache (paiement, licence, estimation).
 
-const VERSION = 'boussole-v39';
+const VERSION = 'boussole-v40';
 const SHELL = [
   '/',
   '/index.html',
@@ -16,6 +15,8 @@ const SHELL = [
   '/js/avis.js',
   '/js/a11y.js',
   '/accessibilite.html',
+  '/cgv.html',
+  '/mentions-legales.html',
   '/manifest.webmanifest',
   '/shared/data/fiscal-params.json',
   '/shared/data/veille-fiscale.json',
@@ -42,6 +43,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
+
+  // API (paiement, licence, estimations…) : toujours le réseau, jamais de cache.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Données fiscales : network-first (fraîcheur OTA) → cache → échec géré par l'app.
   if (url.pathname.startsWith('/shared/data/')) {

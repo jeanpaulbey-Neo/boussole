@@ -3,12 +3,13 @@
 // repli sur le cache, pour servir la version OTA la plus fraîche tout en restant lisible
 // hors-ligne (cohérent avec data.js qui cache aussi la dernière bonne valeur).
 
-const VERSION = 'boussole-v37';
+const VERSION = 'boussole-v38';
 const SHELL = [
   '/',
   '/index.html',
   '/css/styles.css',
   '/css/a11y.css',
+  '/css/responsive.css',
   '/js/app.js',
   '/js/engine.js',
   '/js/data.js',

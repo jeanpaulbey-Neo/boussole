@@ -263,6 +263,7 @@ function screenBilan() {
   body += `<button class="btn-ghost" data-go="niches">🗂️ Voir toutes les niches fiscales & leur adéquation</button>`;
   body += `<button class="btn-ghost" data-go="droits">🤝 Explorer mes droits sociaux (CAF, aides…)</button>`;
   body += `<button class="btn-ghost" data-go="chiffrage">💶 Chiffrer mes économies en euros réels</button>`;
+  body += `<button class="btn-ghost" data-go="verif-declaration">✅ Vérifier ma déclaration avant de l'envoyer</button>`;
   body += `<button class="btn-ghost" data-go="evenements">🔀 J'ai un événement de vie (naissance, déménagement…)</button>`;
   body += `<button class="btn-ghost" data-go="prospective">🔮 Ce qui change — lois en cours & budget 2027</button>`;
   body += `<button class="btn-ghost" data-go="programmes">🗳️ Programmes 2027 : impact sur moi</button>`;
@@ -383,6 +384,7 @@ function screenChecklist() {
         <li>📅 <strong>Avril–juin</strong> : campagne de déclaration → vérifie tes crédits/réductions (date limite selon ta zone).</li>
         <li>📅 <strong>31 décembre</strong> : dernier moment pour verser sur PER/PEE au titre de l'année.</li>
       </ul>
+      <button class="btn-ghost" data-go="verif-declaration">✅ Vérifier ma déclaration avant de l'envoyer</button>
       <button class="btn-ghost" data-action="exportIcs">📅 Ajouter ces échéances à mon agenda (.ics)</button>
       <p class="case-verif">Le fichier .ics est généré sur ton appareil (aucun envoi). Les dates sont des rappels indicatifs.</p>
       ${bandeauLegal()}
@@ -398,13 +400,67 @@ function rappelsSaisonniers() {
   return null;
 }
 
+// ── Vérif pré-déclaration (Premium) : checklist personnalisée AVANT d'envoyer la 2042.
+// 100 % pédagogique : on liste, selon le profil, ce qu'il ne faut pas oublier (revenus
+// pré-remplis à vérifier, crédits/réductions et leurs cases, plafond PER, après-avis).
+// On ne remplit ni ne transmet rien — la déclaration en ligne fait foi.
+function screenVerifDeclaration() {
+  if (!store.premium) return screenPaywall("La vérification pré-déclaration — une checklist personnalisée à passer avant d'envoyer ta déclaration — est une fonctionnalité Premium.");
+  if (!store.profile) return screenOnboarding();
+  const out = orienter({ ...store.profile, filtreZeroDepense: false }, store.data.fiscalParams, store.data.veille);
+  const ci = (t) => `<li><label><input type="checkbox"> ${esc(t)}</label></li>`;
+  const blocsLeviers = out.leviers.map(({ lever }) => {
+    const actions = (lever.ouAgir || []).map((a) => `<li>${esc(a)}</li>`).join('');
+    return `<article class="niche-card niche-ok">
+      <h3>${esc(lever.titre)}</h3>
+      ${actions ? `<ul class="ou-agir">${actions}</ul>` : ''}
+      ${blocCases(lever.id)}
+    </article>`;
+  }).join('');
+  const per = (store.profile.sourceAvis && typeof store.profile.plafondPERExact === 'number' && store.profile.plafondPERExact > 0)
+    ? `Ton plafond de déduction PER disponible : <strong>${EURO(store.profile.plafondPERExact)}</strong> (lu sur ton avis). Un versement avant le 31/12 réduit l'impôt de cette année.`
+    : `Vérifie ton plafond PER sur ton avis (cadre « Plafond épargne retraite ») avant tout versement déductible.`;
+  return `<div class="screen">${header('Vérif pré-déclaration', 'checklist')}
+    <div class="scroll">
+      ${badge()}
+      <p class="lib-intro">Une checklist à passer <strong>avant d'envoyer ta déclaration ${esc(String(store.data.fiscalParams.annee_declaration))}</strong>, personnalisée selon ton profil. On ne remplit rien à ta place : on t'évite les oublis.</p>
+
+      <h3 class="section-h">1. Les bases à vérifier</h3>
+      <ul class="checklist">
+        ${ci('Situation de famille à jour (mariage, Pacs, séparation, décès, naissance).')}
+        ${ci('Revenus pré-remplis (salaires, pensions, chômage) : comparer aux montants réels reçus.')}
+        ${ci('Un changement en ' + String(store.data.fiscalParams.annee_revenus) + ' (déménagement, enfant, emploi) à répercuter.')}
+        ${ci('RIB à jour pour un éventuel remboursement.')}
+      </ul>
+
+      <h3 class="section-h">2. Crédits & réductions à ne pas oublier (ton profil)</h3>
+      <p class="lib-intro">D'après tes réponses, vérifie que ces leviers sont bien déclarés — beaucoup de cases sont pré-remplies, mais pas toutes.</p>
+      ${blocsLeviers || '<p class="empty">Aucun levier spécifique détecté : vérifie quand même les crédits habituels (emploi à domicile, dons, frais de garde).</p>'}
+
+      <h3 class="section-h">3. Épargne retraite (PER)</h3>
+      <div class="veille-box">🔎 ${per}</div>
+
+      <h3 class="section-h">4. Après réception de l'avis</h3>
+      <ul class="checklist">
+        ${ci('Vérifier que tes crédits/réductions apparaissent bien sur l\'avis.')}
+        ${ci('Comparer l\'impôt calculé à ton estimation (écran « Mon chiffrage »).')}
+        ${ci('Conserver justificatifs et reçus 3 ans (en cas de contrôle).')}
+      </ul>
+
+      <p class="case-verif">Checklist indicative et pédagogique — ta déclaration en ligne et impots.gouv.fr font foi. On ne transmet rien à ta place.</p>
+      ${bandeauLegal()}
+    </div>
+    ${tabbar()}
+  </div>`;
+}
+
 function screenPaywall(msg) {
   return `<div class="screen">${header('Premium', 'bilan')}
     <div class="scroll paywall">
       <div class="paywall-hero">🔓<h2>Passe à OptiBoussole Premium</h2><p>${esc(msg || 'Moins cher qu\'une heure de conseiller — pour passer de comprendre à agir.')}</p></div>
       <div class="compare">
-        <div class="col"><h3>Gratuit</h3><ul><li>Modules 0–5</li><li>Bilan : top 3 leviers</li><li>Filtre zéro dépense</li></ul></div>
-        <div class="col col-prem"><h3>Premium</h3><ul><li>Tous les leviers chiffrés</li><li>Bibliothèque complète</li><li>Simulations ajustables</li><li>Checklist + rappels saisonniers</li><li>Vérif pré-déclaration</li></ul></div>
+        <div class="col"><h3>Gratuit</h3><ul><li>Modules 0–5</li><li>Bilan : top 3 leviers</li><li>Filtre zéro dépense</li><li>Simulateur PER (euros réels)</li><li>Droits sociaux (OpenFisca)</li></ul></div>
+        <div class="col col-prem"><h3>Premium</h3><ul><li>Tous les leviers chiffrés</li><li>Bibliothèque complète (modules avancés)</li><li>Checklist + rappels saisonniers</li><li>Vérif pré-déclaration</li></ul></div>
       </div>
       <p class="paywall-note">💳 Les offres Premium (abonnement mensuel / annuel) arrivent bientôt. Le paiement sécurisé sera intégré via Play Billing (Android) et Stripe (web).</p>
       ${bandeauLegal()}
@@ -1028,6 +1084,7 @@ function render() {
     niches: screenNiches, droits: screenDroits, chiffrage: screenChiffrage,
     evenements: screenEvenements, 'evenement-detail': screenEvenementDetail,
     prospective: screenProspective, programmes: screenProgrammes,
+    'verif-declaration': screenVerifDeclaration,
   };
   app.innerHTML = (screens[store.route] || screenOnboarding)();
 }
@@ -1393,7 +1450,7 @@ async function boot() {
   store.route = store.profile ? 'bilan' : 'onboarding';
   // Raccourcis du manifeste (Android / écran d'accueil) : /?ecran=droits, chiffrage, etc.
   const ecran = new URLSearchParams(location.search).get('ecran');
-  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective', 'programmes'];
+  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective', 'programmes', 'verif-declaration'];
   if (store.profile && ecran && raccourcis.includes(ecran)) store.route = ecran;
   render();
   try { history.replaceState(navState(), ''); } catch (_) {}

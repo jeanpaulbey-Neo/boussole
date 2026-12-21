@@ -15,26 +15,44 @@ import { loadData } from './data.js';
 
 let dataCache = null;
 
+// Types d'impact qui peuvent produire un montant en € (cf. impact.js). Le dénominateur
+// de la jauge se base sur CES types uniquement, indépendamment des données du profil :
+// ainsi le total « X/N » reste STABLE quand on complète le profil (les mesures seulement
+// qualitatives — patrimoine, succession, âge de départ, gel d'aides — ne faussent pas le
+// compte, même quand elles réclament une info).
+const TYPES_CHIFFRABLES = new Set([
+  'ir_bareme_indexation', 'tva_energie', 'pension_minimum',
+  'abattement_pension_plafond', 'flat_tax_suppression',
+]);
+const LABEL_AVIS = 'ton avis d\'impôt';
+
 function lireProfil() {
   try { return JSON.parse(localStorage.getItem('boussole.profile')) || {}; } catch (_) { return {}; }
 }
 
 function construireJauge(mesures, profile, params) {
+  // Dénominateur FIXE : mesures dont le type peut donner un €, quel que soit le profil.
+  const chiffrables = (mesures || []).filter((m) => m && m.impact && TYPES_CHIFFRABLES.has(m.impact.type));
+  const total = chiffrables.length;
+  if (!total) return null;
+
   let resolu = 0;
-  let pending = 0;
   const manquants = {}; // label -> nb de mesures qui l'attendent
-  (mesures || []).forEach((m) => {
+  chiffrables.forEach((m) => {
     let r;
     try { r = impactMesure(m, profile, params); } catch (_) { return; }
     if (!r) return;
-    if (r.etat === 'CHIFFRE' || r.etat === 'FOURCHETTE' || r.etat === 'HORS_CIBLE') { resolu++; return; }
     if (r.etat === 'MANQUE') {
-      pending++;
-      (r.manque || []).forEach((x) => { if (x && x.label) manquants[x.label] = (manquants[x.label] || 0) + 1; });
+      (r.manque || []).forEach((x) => {
+        if (!x) return;
+        const label = x.label || (x.champ === '_avis' ? LABEL_AVIS : null);
+        if (label) manquants[label] = (manquants[label] || 0) + 1;
+      });
+    } else {
+      resolu++; // CHIFFRE / FOURCHETTE / HORS_CIBLE : on a une réponse pour toi
     }
   });
-  const total = resolu + pending;
-  if (!total) return null; // aucune mesure chiffrable (que du qualitatif) : rien à afficher
+  const pending = total - resolu;
   const pct = Math.round((resolu / total) * 100);
   const tops = Object.entries(manquants).sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => e[0]);
   let phrase;

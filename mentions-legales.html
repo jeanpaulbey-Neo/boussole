@@ -15,24 +15,27 @@
   a:focus-visible{ outline:3px solid #0E5C4A; outline-offset:2px; border-radius:6px; }
   h1{ font-size:1.8rem; margin:.2rem 0 1rem; } h2{ font-size:1.2rem; margin:1.8rem 0 .5rem; }
   .todo{ background:#fff4d6; border:1px solid #e3c24d; border-radius:8px; padding:.15rem .5rem; font-size:.92rem; }
+  .notice{ background:#eaf5f0; border:1px solid #9bcdb9; border-radius:10px; padding:.8rem 1rem; margin:0 0 1.4rem; font-size:.98rem; }
   .maj{ color:#4a5a55; font-size:.95rem; }
-  @media (prefers-color-scheme: dark){ body{color:#e7ece9;background:#0f1512;} a,a.retour{color:#7CE7C7;} a:focus-visible{outline-color:#7CE7C7;} .todo{background:#2a2410;border-color:#6b5a1f;color:#f0e6c0;} .maj{color:#9fb0aa;} }
+  @media (prefers-color-scheme: dark){ body{color:#e7ece9;background:#0f1512;} a,a.retour{color:#7CE7C7;} a:focus-visible{outline-color:#7CE7C7;} .todo{background:#2a2410;border-color:#6b5a1f;color:#f0e6c0;} .notice{background:#132a22;border-color:#2f6450;} .maj{color:#9fb0aa;} }
 </style>
 </head>
 <body>
 <main>
   <a class="retour" href="/">← Retour à OptiBoussole</a>
   <h1>Mentions légales</h1>
-  <p><span class="todo">[Gabarit à compléter et à faire relire avant mise en vente.]</span></p>
+  <p class="maj">Dernière mise à jour : 21 décembre 2026.</p>
+
+  <p class="notice">ℹ️ <strong>Premium n'est pas encore en vente.</strong> L'identité de l'éditeur sera complétée à l'immatriculation de l'activité. Ce gabarit est à faire relire par un juriste avant la mise en vente.</p>
 
   <h2>Éditeur</h2>
-  <p>OptiBoussole — <span class="todo">[nom / raison sociale]</span>, <span class="todo">[statut juridique]</span>.<br>
+  <p>OptiBoussole — <span class="todo">[nom / raison sociale — à compléter à l'immatriculation]</span>, <span class="todo">[statut juridique]</span>.<br>
   <span class="todo">[adresse postale]</span><br>
   <span class="todo">[SIREN/SIRET, et n° TVA intracommunautaire si assujetti]</span><br>
-  Contact : <span class="todo">[email]</span>.</p>
+  Contact : <a href="mailto:contact@optiboussole.fr">contact@optiboussole.fr</a>.</p>
 
   <h2>Directeur de la publication</h2>
-  <p><span class="todo">[nom du responsable de la publication]</span>.</p>
+  <p><span class="todo">[nom du responsable de la publication — à compléter à l'immatriculation]</span>.</p>
 
   <h2>Hébergement</h2>
   <p>Site hébergé par Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis — <a href="https://vercel.com" target="_blank" rel="noopener">vercel.com</a>.</p>
@@ -42,7 +45,8 @@
 
   <h2>Données personnelles (RGPD)</h2>
   <p>OptiBoussole est conçu « vie privée d'abord » : le profil et la progression sont stockés localement sur l'appareil, sans compte ni traçage. L'avis d'impôt éventuellement importé est lu localement et n'est pas transmis.</p>
-  <p>Les seuls traitements sortant de l'appareil : (1) l'estimation des droits sociaux via le moteur public OpenFisca, à la demande de l'utilisateur et sans donnée nominative ; (2) le paiement Premium, traité par <strong>Stripe</strong> (sous-traitant), qui collecte les données de paiement et l'email nécessaires à la facturation et à l'envoi de la clé d'activation. <span class="todo">[À compléter : base légale, durée de conservation, et coordonnées pour exercer tes droits d'accès/rectification/suppression.]</span></p>
+  <p>Les seuls traitements sortant de l'appareil sont : (1) l'estimation des droits sociaux via le moteur public OpenFisca, à la demande de l'utilisateur et sans donnée nominative — <strong>base légale : consentement</strong> ; (2) le paiement Premium, traité par <strong>Stripe</strong> (sous-traitant), qui collecte les données de paiement et l'email nécessaires à la facturation et à l'envoi de la clé d'activation — <strong>base légale : exécution du contrat</strong>.</p>
+  <p>Durées de conservation : les pièces de facturation sont conservées pour la durée légale comptable (10 ans) ; l'email ayant servi à l'envoi de la clé est conservé le temps nécessaire au support et à la preuve de l'achat. Pour exercer tes droits d'accès, de rectification, d'effacement et d'opposition : <a href="mailto:contact@optiboussole.fr">contact@optiboussole.fr</a>. <span class="todo">[À confirmer avec les paramètres réels de conservation de Stripe et de ta messagerie avant la mise en vente.]</span></p>
   <p>Réclamation possible auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
 
   <h2>Accessibilité</h2>

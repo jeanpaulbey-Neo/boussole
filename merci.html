@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E5C4A">
+<meta name="robots" content="noindex">
+<title>Merci — OptiBoussole Premium</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 1.05rem/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #1a2a26; background: #f4f1ea; padding: 2.5rem 1.25rem; }
+  main { max-width: 560px; margin: 0 auto; text-align: center; }
+  h1 { font-size: 1.7rem; margin: .5rem 0 1rem; }
+  .ico { font-size: 56px; }
+  .key { font-size: 1.3rem; font-weight: 700; letter-spacing: .04em; background: #fff; border: 1px dashed #0E5C4A;
+    border-radius: 12px; padding: .8rem 1rem; margin: 1rem 0; user-select: all; word-break: break-all; }
+  .muted { color: #4a5a55; font-size: .95rem; }
+  .btn { display: inline-block; margin-top: 1.2rem; padding: 14px 24px; background: #0E5C4A; color: #fff;
+    text-decoration: none; border-radius: 999px; font-weight: 600; border: none; font-size: 1rem; cursor: pointer; }
+  .btn:focus-visible, .copy:focus-visible { outline: 3px solid #0E5C4A; outline-offset: 2px; }
+  .copy { margin-left: .5rem; padding: 6px 12px; border-radius: 8px; border: 1px solid #0E5C4A; background: transparent;
+    color: #0E5C4A; cursor: pointer; font-size: .9rem; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e7ece9; background: #0f1512; } .key { background: #16201c; border-color: #7CE7C7; }
+    .muted { color: #9fb0aa; } .btn { background: #7CE7C7; color: #06231b; } .copy { color: #7CE7C7; border-color: #7CE7C7; }
+    .btn:focus-visible, .copy:focus-visible { outline-color: #7CE7C7; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="ico">🎉</div>
+  <h1>Merci pour ton soutien&nbsp;!</h1>
+  <div id="etat" aria-live="polite">
+    <p>Activation de ton Premium en cours…</p>
+  </div>
+  <a class="btn" href="/">Ouvrir OptiBoussole</a>
+  <p class="muted" style="margin-top:1.5rem">Ta clé fonctionne sur tous tes appareils (web et mobile). Garde-la : tu la retrouveras aussi dans l'email de confirmation.</p>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var sid = params.get('session_id');
+    var etat = document.getElementById('etat');
+    function activer(key) {
+      try {
+        localStorage.setItem('boussole.licenseKey', key);
+        localStorage.setItem('boussole.premium', 'true');
+      } catch (e) {}
+      etat.innerHTML = '<p><strong>Premium activé ✅</strong></p>'
+        + '<p class="muted">Ta clé d\u2019activation :</p>'
+        + '<div class="key" id="k">' + key + '</div>'
+        + '<button class="copy" id="c">Copier la clé</button>';
+      var c = document.getElementById('c');
+      if (c) c.addEventListener('click', function () {
+        try { navigator.clipboard.writeText(key); c.textContent = 'Copié ✓'; } catch (e) {}
+      });
+    }
+    function sansCle() {
+      etat.innerHTML = '<p><strong>Paiement bien reçu, merci&nbsp;!</strong></p>'
+        + '<p class="muted">Ta clé d\u2019activation va arriver par email d\u2019ici quelques instants. '
+        + 'Saisis-la ensuite dans l\u2019app (Réglages → « Passer à Premium / activer une clé »).</p>';
+    }
+    if (!sid) { sansCle(); return; }
+    var tries = 0;
+    (function poll() {
+      tries++;
+      fetch('/api/license?session_id=' + encodeURIComponent(sid), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.valid && d.key) { activer(d.key); return; }
+          if (tries < 8) { setTimeout(poll, 1500); return; }
+          sansCle();
+        })
+        .catch(function () { if (tries < 8) setTimeout(poll, 1500); else sansCle(); });
+    })();
+  })();
+</script>
+</body>
+</html>

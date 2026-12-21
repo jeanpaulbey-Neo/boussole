@@ -3,6 +3,7 @@
 import { loadData } from './data.js';
 import { orienter, estimeTMI, badgeFraicheur, CATALOGUE, adequationNiches, adequationDroits, calcIR, BUILD } from './engine.js';
 import { parseAvisText, profilDepuisAvis } from './avis.js';
+import { impactMesure, impactParForce, CHAMPS_IMPACT } from './impact.js';
 
 const BANDEAU_LEGAL =
   "Informations pédagogiques fondées sur les règles fiscales en vigueur. Ce n'est pas un conseil personnalisé. Vérifie ta situation sur impots.gouv.fr ou auprès d'un professionnel.";
@@ -153,7 +154,7 @@ function screenOnboarding() {
           ${feat('🤝', 'Droits sociaux', 'Estimation CAF / RSA / APL via le moteur public OpenFisca.')}
           ${feat('🔀', 'Événements de vie', "Naissance, déménagement, perte d'emploi, retraite…")}
           ${feat('🔮', 'Ce qui change', 'Les lois en cours et le budget à venir, avec leur degré de certitude.')}
-          ${feat('🗳️', 'Programmes &amp; moi', 'L\'impact des mesures annoncées pour 2027, neutre et sourcé.')}
+          ${feat('🗳️', 'Programmes &amp; moi', 'L\'impact chiffré des mesures annoncées pour 2027, neutre et sourcé.')}
         </div>
       </section>
 
@@ -401,9 +402,6 @@ function rappelsSaisonniers() {
 }
 
 // ── Vérif pré-déclaration (Premium) : checklist personnalisée AVANT d'envoyer la 2042.
-// 100 % pédagogique : on liste, selon le profil, ce qu'il ne faut pas oublier (revenus
-// pré-remplis à vérifier, crédits/réductions et leurs cases, plafond PER, après-avis).
-// On ne remplit ni ne transmet rien — la déclaration en ligne fait foi.
 function screenVerifDeclaration() {
   if (!store.premium) return screenPaywall("La vérification pré-déclaration — une checklist personnalisée à passer avant d'envoyer ta déclaration — est une fonctionnalité Premium.");
   if (!store.profile) return screenOnboarding();
@@ -493,8 +491,6 @@ function screenLicence() {
 }
 
 // ── Import de l'avis d'imposition (v2, SPEC §5/§12) ──
-// Tout se passe SUR L'APPAREIL : le fichier est lu en local (pdf.js / OCR), seuls
-// quelques chiffres sont extraits, le document n'est jamais envoyé ni conservé.
 function screenAvisImport() {
   return `<div class="screen">${header('Importer mon avis', 'settings')}
     <div class="scroll">
@@ -530,25 +526,20 @@ function champRow(label, key, value, type = 'number', suffix = '', hint = '') {
   </label>`;
 }
 
-// Estimation INDICATIVE du nombre d'enfants/personnes à charge depuis les parts.
-// Ambigu (une demi-part peut être un enfant, un parent isolé ou une invalidité) : sert
-// uniquement de suggestion à confirmer, jamais de valeur imposée.
 function enfantsDepuisParts(parts, sit) {
   if (typeof parts !== 'number') return null;
   const base = sit === 'COUPLE' ? 2 : 1;
   let extra = parts - base;
   if (sit === 'PARENT_ISOLE') extra -= 0.5;
   if (extra <= 0) return 0;
-  if (extra <= 1) return Math.round(extra / 0.5); // 0,5 part / enfant pour les 2 premiers
-  return 2 + Math.round(extra - 1); // 1 part / enfant au-delà du 2e
+  if (extra <= 1) return Math.round(extra / 0.5);
+  return 2 + Math.round(extra - 1);
 }
 
 function screenAvisValidation() {
   const a = store.avis || { champs: {}, confiance: 'FAIBLE', avertissements: [] };
   const c = a.champs;
   const confBadge = { BONNE: '🟢 Bonne lecture', PARTIELLE: '🟠 Lecture partielle', FAIBLE: '🔴 Lecture difficile' }[a.confiance] || '';
-  // Personnes à charge : pré-rempli (avis si lu, sinon réponse du profilage), avec une
-  // suggestion déduite des parts. Met à jour nbCharges → adéquation des aides recalculée.
   const sit = store.profile && store.profile.situationFamiliale;
   const nbEnfPre = (c.personnesACharge != null) ? c.personnesACharge
     : (store.profile && typeof store.profile.nbCharges === 'number' ? store.profile.nbCharges : null);
@@ -588,8 +579,6 @@ const NICHE_TYPE = {
   EXONERATION: 'Exonération', AIDE: 'Aide',
 };
 
-// ── Cases de déclaration (« À déclarer ») — données versionnées cases-declaration.json
-// L'id du levier credit_domicile correspond à la niche credit_emploi_domicile.
 const CASE_ALIAS = { credit_domicile: 'credit_emploi_domicile' };
 function blocCases(id) {
   const map = (store.data && store.data.casesDeclaration) || {};
@@ -630,8 +619,6 @@ function screenNiches() {
   if (!store.profile) return screenOnboarding();
   const res = adequationNiches(store.profile, niches, store.data.fiscalParams);
   const cats = store.data.nichesCategories || [];
-
-  // Regroupement par catégorie (si dispo), tri interne par pertinence pour le profil.
   let corps = '';
   if (cats.length) {
     const byId = {};
@@ -645,9 +632,7 @@ function screenNiches() {
     const sorted = res.slice().sort((a, b) => NICHE_LABEL[a.statut].ordre - NICHE_LABEL[b.statut].ordre);
     corps = `<div class="niche-list">${sorted.map(nicheCard).join('')}</div>`;
   }
-
   const nbAdaptees = res.filter((r) => r.statut === 'ADAPTEE').length;
-
   return `<div class="screen">${header('Niches fiscales', 'bilan')}
     <div class="scroll">
       ${badge()}
@@ -659,7 +644,7 @@ function screenNiches() {
   </div>`;
 }
 
-// ── Droits sociaux : panorama + adéquation au profil + chiffrage opt-in ───
+// ── Droits sociaux ───
 const DROIT_LABEL = {
   PRIORITAIRE: { txt: '🟢 À simuler en priorité', cls: 'niche-ok', ordre: 0 },
   A_EXPLORER: { txt: '🔎 À explorer', cls: 'niche-expl', ordre: 1 },
@@ -683,17 +668,10 @@ function droitCard({ aide, statut, raison }) {
 
 function blocEstimationDroits() {
   const p = store.profile || {};
-  // Pré-remplissage doux à partir du profil (jamais de valeur exacte devinée).
   const couple = p.situationFamiliale === 'COUPLE' ? 'COUPLE' : 'SEUL';
   const nbEnf = Number(p.nbCharges) || 0;
-  // Contexte « événement de vie » : si on arrive depuis un parcours, on adapte le titre,
-  // l'intro et le libellé du revenu (cf. estimation dans evenements-vie.json). L'estimation
-  // OpenFisca porte toujours sur les RESSOURCES ACTUELLES — les libellés guident sans tromper.
   const ev = store.estimationContexte ? (store.data.evenements || []).find((x) => x.id === store.estimationContexte) : null;
   const ctx = (ev && ev.estimation) || {};
-  // Pré-remplissage du revenu : milieu de la tranche déclarée au profil (jamais un montant
-  // exact). Désactivé (noPrefill) pour les événements où le revenu courant a changé
-  // (perte d'emploi, retraite, séparation) : la tranche du profil n'est plus pertinente.
   const REV_MID = { '<1500': 1200, '1500-2500': 2000, '2500-4000': 3200, '4000-6000': 5000, '>6000': 7000 };
   const revPre = ctx.noPrefill ? '' : (REV_MID[p.revenuMensuelFoyer] || '');
   const revHintBase = ctx.revenuHint || 'salaires nets, hors prestations';
@@ -701,7 +679,6 @@ function blocEstimationDroits() {
   const revenuLabel = ctx.revenuLabel || 'Revenu net mensuel du foyer';
   const titre = ctx.titre || "Estimer mes aides (RSA, prime d'activité, logement, prestations familiales…)";
   const banniereCtx = ctx.intro ? `<div class="banniere">🔀 ${esc(ctx.intro)}</div>` : '';
-  // Loyer pré-rempli depuis la tranche du profil (milieu), modifiable.
   const LOYER_MID = { '<500': 400, '500-800': 650, '800-1200': 1000, '>1200': 1400 };
   const loyerPre = LOYER_MID[p.loyer] || '';
   return `<div class="droits-estim">
@@ -730,7 +707,6 @@ function blocEstimationDroits() {
   </div>`;
 }
 
-// Tranche de revenu (clé de REV_ORDRE) depuis un montant mensuel exact.
 function trancheRevenu(m) {
   const v = Number(m) || 0;
   if (v < 1500) return '<1500';
@@ -740,23 +716,15 @@ function trancheRevenu(m) {
   return '>6000';
 }
 
-// Profil « effectif » pour l'adéquation des aides : le profil déclaré, surchargé par les
-// éléments saisis dans l'estimateur (s'ils existent). C'est ce qui rend le panorama
-// COHÉRENT avec ce que l'utilisateur vient de renseigner juste au-dessus.
 function profilEffectif() {
   const base = store.profile || {};
   const e = store.estimInputs;
   if (!e) return base;
-  // Statut professionnel déduit du parcours « événement de vie » (ex. perte d'emploi →
-  // SANS_EMPLOI, retraite → RETRAITE), s'il est défini dans evenements-vie.json. Sinon on
-  // conserve le statut déclaré au profil. Cela rend cohérents l'ASS, l'Aspa, l'APA…
   const ev = store.estimationContexte ? (store.data.evenements || []).find((x) => x.id === store.estimationContexte) : null;
   const statutCtx = ev && ev.estimation && ev.estimation.statut;
   return {
     ...base,
     revenuMensuelFoyer: trancheRevenu(e.revenuNetMensuel),
-    // « Seul » ne distingue pas célibataire / parent isolé : on conserve le statut isolé du
-    // profil s'il existe (il ouvre l'ASF), sinon célibataire.
     situationFamiliale: e.situation === 'COUPLE' ? 'COUPLE' : (base.situationFamiliale === 'PARENT_ISOLE' ? 'PARENT_ISOLE' : 'CELIBATAIRE'),
     nbCharges: Number(e.nbEnfants) || 0,
     logement: Number(e.loyer) > 0 ? 'LOCATAIRE' : (base.logement || ''),
@@ -764,9 +732,6 @@ function profilEffectif() {
   };
 }
 
-// Panorama des aides regroupées par NIVEAU DE PRIORITÉ (ordre global) : à simuler en
-// priorité → à explorer → peu probable. Recalculable en place après une estimation
-// (cf. estimerDroits) pour rester cohérent avec les éléments saisis.
 function panoramaDroits(profil) {
   const aides = store.data.droits || [];
   const res = adequationDroits(profil, aides);
@@ -796,11 +761,7 @@ function screenDroits() {
   </div>`;
 }
 
-// ── Parcours « événements de vie » : orientation à l'occasion d'un changement ──
-// Données versionnées evenements-vie.json. 100 % pédagogique : on oriente sur les
-// démarches, les impacts fiscaux et les droits à vérifier — aucun montant conseillé,
-// aucune démarche faite à la place de l'utilisateur. Renvoie vers les outils existants
-// (droits sociaux, « À déclarer ») et vers les sources officielles.
+// ── Événements de vie ──
 function screenEvenements() {
   if (!store.profile) return screenOnboarding();
   const events = store.data.evenements || [];
@@ -853,11 +814,7 @@ function screenEvenementDetail() {
   </div>`;
 }
 
-// ── Prospective « Ce qui change » : lois en cours & budget à venir ────────────
-// Données versionnées prospective-lois.json. 100 % pédagogique : on compile les mesures
-// votées ou en discussion, leur DEGRÉ DE CERTITUDE et leur CONSÉQUENCE concrète pour
-// l'utilisateur. Jamais de conseil, jamais de spéculation chiffrée sur un texte non voté :
-// chaque item porte son statut et ses sources, à vérifier sur Légifrance / impots.gouv.fr.
+// ── Prospective « Ce qui change » ──
 const PROSP_SENS = {
   FAVORABLE: { txt: '↗ Plutôt favorable', cls: 'niche-ok' },
   DEFAVORABLE: { txt: '↘ Plutôt défavorable', cls: 'niche-cond' },
@@ -909,11 +866,7 @@ function screenProspective() {
   </div>`;
 }
 
-// ── Programmes & moi : impact des mesures annoncées pour 2027 ──────────────────
-// Données versionnées programmes-2027.json. STRICTEMENT NEUTRE : aucune préférence, aucun
-// conseil de vote, aucun jugement. On présente des mesures PUBLIQUEMENT ANNONCÉES, chacune
-// avec sa PROVENANCE (programme / annonce / position de parti) et un impact factuel selon
-// le profil. Tri alphabétique par source dans chaque thème pour éviter tout biais d'ordre.
+// ── Programmes & moi : impact CHIFFRÉ par profil (moteur mixte, cf. impact.js) ──
 function profilConcerne(profile) {
   const s = new Set(['tous']);
   if (profile) {
@@ -933,17 +886,85 @@ function libelleProvenance(code) {
   return e ? `${e.emoji} ${esc(e.label)}` : esc(code);
 }
 
+const EUROS_SIGNE = (n) => (n >= 0 ? '+' : '−') + Math.abs(Math.round(n)).toLocaleString('fr-FR') + ' €';
+
+// Pastille d'impact d'une mesure (à droite de la carte).
+function pastilleImpact(r) {
+  if (r.etat === 'CHIFFRE' || r.etat === 'FOURCHETTE') {
+    const pos = (r.max || 0) >= 0 && (r.min || 0) >= 0;
+    const neg = (r.max || 0) <= 0 && (r.min || 0) <= 0;
+    const col = pos ? '#0f6e56' : (neg ? '#a32d2d' : 'var(--ink)');
+    const val = (r.min === r.max) ? EUROS_SIGNE(r.min) : `${EUROS_SIGNE(r.min)} à ${EUROS_SIGNE(r.max)}`;
+    return `<div style="text-align:right;white-space:nowrap"><div style="font-size:16px;font-weight:700;color:${col}">${val}</div><div class="case-verif" style="margin:0">/ an · estimé</div></div>`;
+  }
+  if (r.etat === 'MANQUE') {
+    return `<button class="btn-small btn-small-ghost" data-go="profil-plus">Renseigner pour chiffrer</button>`;
+  }
+  if (r.etat === 'HORS_CIBLE') {
+    return `<div class="case-verif" style="margin:0;white-space:nowrap">ne te concerne pas</div>`;
+  }
+  return `<div class="case-verif" style="margin:0;white-space:nowrap">non chiffrable</div>`;
+}
+
+function clsImpact(r) {
+  if ((r.etat === 'CHIFFRE' || r.etat === 'FOURCHETTE')) {
+    if ((r.min || 0) >= 0 && (r.max || 0) >= 0) return 'niche-ok';
+    if ((r.min || 0) <= 0 && (r.max || 0) <= 0) return 'niche-cond';
+    return 'niche-expl';
+  }
+  if (r.etat === 'MANQUE') return 'niche-expl';
+  return 'niche-na';
+}
+
 function programmeCard(m, tags) {
+  const r = impactMesure(m, store.profile, store.data.fiscalParams);
   const concerne = (m.concerne || []).some((c) => tags.has(c));
   const chip = concerne ? '<span class="niche-statut">⬤ Concerne ton profil</span>' : '';
-  return `<article class="niche-card ${concerne ? 'niche-ok' : 'niche-na'}">
+  const note = r.note ? `<p class="niche-raison">💡 ${esc(r.note)}</p>` : '';
+  return `<article class="niche-card ${clsImpact(r)}">
     <div class="niche-head"><span class="niche-type">${libelleProvenance(m.provenance)}</span>${chip}</div>
-    <h3>${esc(m.source)}</h3>
-    <p class="niche-principe">${esc(m.mesure)}</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="min-width:0">
+        <h3>${esc(m.source)}</h3>
+        <p class="niche-principe">${esc(m.mesure)}</p>
+      </div>
+      <div style="flex:0 0 auto">${pastilleImpact(r)}</div>
+    </div>
     <div class="calc-box"><span class="calc-label">Pour toi</span><p>${esc(m.pourToi)}</p></div>
+    ${note}
     ${m.statut ? `<p class="niche-raison">⚠️ ${esc(m.statut)}</p>` : ''}
     <p class="niche-src">${(m.sources || []).map(srcLink).join('')}</p>
   </article>`;
+}
+
+// Barres divergentes « impact net par force ».
+function barresForces(forces) {
+  const chiffrables = forces.filter((f) => f.chiffre);
+  const mids = chiffrables.map((f) => (f.min + f.max) / 2);
+  const maxAbs = Math.max(1, ...mids.map((v) => Math.abs(v)));
+  return forces.slice().sort((a, b) => String(a.source).localeCompare(String(b.source), 'fr')).map((f) => {
+    let barre;
+    let valeur;
+    if (f.chiffre) {
+      const mid = (f.min + f.max) / 2;
+      const w = Math.min(48, Math.round((Math.abs(mid) / maxAbs) * 48));
+      const pos = mid >= 0;
+      barre = pos
+        ? `<div style="position:absolute;left:50%;top:3px;height:16px;width:${w}%;background:#1d9e75;border-radius:0 4px 4px 0"></div>`
+        : `<div style="position:absolute;right:50%;top:3px;height:16px;width:${w}%;background:#e24b4a;border-radius:4px 0 0 4px"></div>`;
+      valeur = `<span style="font-size:13px;text-align:right;color:${pos ? '#0f6e56' : '#a32d2d'}">${f.min === f.max ? EUROS_SIGNE(f.min) : EUROS_SIGNE(mid)}</span>`;
+    } else {
+      barre = '';
+      valeur = `<span style="font-size:12px;text-align:right;color:var(--ink-mute)">${f.manque ? 'infos à compléter' : 'n.c.'}</span>`;
+    }
+    return `<div style="display:grid;grid-template-columns:1fr 46% 86px;align-items:center;gap:10px;margin-bottom:8px">
+      <span style="font-size:13px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.source)}</span>
+      <div style="position:relative;height:22px;background:var(--surface-2);border:1px solid var(--border);border-radius:4px">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border)"></div>${barre}
+      </div>
+      ${valeur}
+    </div>`;
+  }).join('');
 }
 
 function screenProgrammes() {
@@ -953,6 +974,25 @@ function screenProgrammes() {
       <div class="scroll"><p class="empty">Le panorama des programmes n'est pas disponible hors-ligne pour le moment. Reconnecte-toi pour le charger.</p>${bandeauLegal()}</div>${tabbar()}</div>`;
   }
   const tags = profilConcerne(store.profile);
+  const forces = impactParForce(pr.mesures, store.profile, store.data.fiscalParams);
+  const chiffrables = forces.filter((f) => f.chiffre);
+
+  // Chiffre héro : fourchette d'impact net chiffrable entre forces.
+  let hero;
+  if (chiffrables.length) {
+    const mins = chiffrables.map((f) => f.min);
+    const maxs = chiffrables.map((f) => f.max);
+    const bas = Math.min(...mins, ...maxs);
+    const haut = Math.max(...mins, ...maxs);
+    hero = `<div style="font-size:13px;color:var(--ink-soft);margin-bottom:2px">Sur ton profil, l'impact net chiffrable va de</div>
+      <div style="font-family:var(--font-display,'Fraunces',serif);font-size:34px;line-height:1.1;letter-spacing:-0.01em;margin-bottom:14px">${EUROS_SIGNE(bas)} <span style="font-size:18px;color:var(--ink-soft)">à</span> ${EUROS_SIGNE(haut)} <span style="font-size:15px;color:var(--ink-soft)">/ an</span></div>`;
+  } else {
+    hero = `<div class="veille-box" style="margin-bottom:12px">📊 Renseigne quelques infos (âge, pensions, patrimoine, facture d'énergie…) pour voir l'impact <strong>chiffré</strong> des mesures sur toi. Chaque mesure t'indique ce qu'il lui faut.</div>`;
+  }
+
+  const cta = `<button class="btn-ghost" data-go="profil-plus" style="margin-bottom:6px">⚙️ Compléter mon profil pour affiner le chiffrage</button>`;
+
+  // Détail par thème.
   const themes = pr.themes || [];
   const byTheme = {};
   pr.mesures.forEach((m) => { (byTheme[m.theme] = byTheme[m.theme] || []).push(m); });
@@ -961,13 +1001,18 @@ function screenProgrammes() {
     if (!items.length) return '';
     return `<h3 class="section-h">${esc(t.titre)}</h3><div class="niche-list">${items.map((m) => programmeCard(m, tags)).join('')}</div>`;
   }).join('');
+
   const legende = (pr.echelle_provenance || [])
     .map((e) => `<li><strong>${e.emoji} ${esc(e.label)}</strong> — ${esc(e.sens)}</li>`).join('');
+
   return `<div class="screen">${header('Programmes & moi', 'bilan')}
     <div class="scroll">
       <div class="freshness">🗳️ Programmes 2027 — maj ${esc(pr.date_maj)} · ${esc(pr.version)}</div>
+      ${hero}
+      <div style="margin-bottom:6px">${barresForces(forces)}</div>
+      <p class="case-verif" style="margin-bottom:10px">↞ coûte &nbsp;·&nbsp; rapporte ↠ &nbsp;|&nbsp; « n.c. » = non chiffrable sur ton profil.</p>
+      ${cta}
       ${pr.avertissement ? `<div class="encart-pro">⚖️ <strong>Neutralité.</strong> ${esc(pr.avertissement)}</div>` : ''}
-      ${pr.neutralite ? `<p class="lib-intro">${esc(pr.neutralite)}</p>` : ''}
       ${legende ? `<details class="prosp-legende"><summary>Comment lire la provenance d'une mesure ?</summary><ul class="niche-cond">${legende}</ul></details>` : ''}
       ${corps}
       ${bandeauLegal()}
@@ -976,15 +1021,31 @@ function screenProgrammes() {
   </div>`;
 }
 
-// ── Chiffrage personnel en euros réels ───────────────────────
-// Quand l'avis est chargé, on dispose du revenu net imposable, des parts et de la TMI
-// EXACTS : on recalcule l'IR par le barème (engine.calcIR) et on simule l'économie d'un
-// versement PER par DIFFÉRENCE de barème (exact, gère le franchissement de tranche),
-// bornée au plafond réel. Aucun montant n'est conseillé : l'utilisateur saisit le sien.
+// Mini-profil « patrimoine & retraite » : champs optionnels pour affiner l'impact.
+function screenProfilPlus() {
+  const p = store.profile || {};
+  const champ = (key) => {
+    const c = CHAMPS_IMPACT[key];
+    const v = (p[key] != null && p[key] !== '') ? p[key] : '';
+    return `<label class="champ-row">
+      <span class="champ-label">${esc(c.label)}<small class="champ-hint">${esc(c.hint)}</small></span>
+      <span class="champ-input"><input type="number" step="any" inputmode="decimal" data-plus="${key}" value="${esc(String(v))}" placeholder="facultatif"><em>${esc(c.unit)}</em></span>
+    </label>`;
+  };
+  const ordre = ['age', 'pensionsAnnuelles', 'patrimoineImmobilierNet', 'patrimoineFinancier', 'revenusCapitalAnnuels', 'factureEnergieAnnuelle', 'successionAttendue'];
+  return `<div class="screen">${header('Affiner mon profil', 'programmes')}
+    <div class="scroll">
+      <p class="lib-intro">Ces informations sont <strong>facultatives</strong> et servent uniquement à chiffrer plus précisément l'impact des mesures sur toi. Comme le reste, elles restent <strong>sur ton appareil</strong> — rien n'est envoyé.</p>
+      <div class="champs">${ordre.map(champ).join('')}</div>
+      <button class="btn-primary" data-action="profilPlusSave">Enregistrer et revenir</button>
+      <p class="avis-privacy-mini">🔒 Stockées localement. Laisse vide ce que tu ne veux pas renseigner : la mesure concernée restera simplement « non chiffrée ».</p>
+      ${bandeauLegal()}
+    </div>
+    ${tabbar()}
+  </div>`;
+}
 
-// Parts de quotient familial estimées depuis le profil, quand l'avis ne les a pas fournies
-// (l'OCR rate souvent cette valeur). Règle standard : 1 (ou 2 en couple) + 0,5/enfant pour
-// les deux premiers, +1 au-delà, +0,5 pour un parent isolé. Indicatif.
+// ── Chiffrage personnel en euros réels ───────────────────────
 function partsFromProfile(p) {
   const base = p.situationFamiliale === 'COUPLE' ? 2 : 1;
   const n = Math.max(0, Number(p.nbCharges) || 0);
@@ -997,7 +1058,7 @@ function screenChiffrage() {
   if (!store.profile) return screenOnboarding();
   const p = store.profile;
   const params = store.data.fiscalParams;
-  const aAvis = p.sourceAvis === true; // l'avis a été importé et gardé en mémoire
+  const aAvis = p.sourceAvis === true;
   const aRevenu = typeof p.revenuNetImposableExact === 'number';
   const partsAvis = typeof p.nombrePartsExact === 'number' ? p.nombrePartsExact : null;
   const parts = partsAvis != null ? partsAvis : partsFromProfile(p);
@@ -1041,7 +1102,6 @@ function screenChiffrage() {
   </div>`;
 }
 
-// Recalcule l'économie d'IR d'un versement PER, en direct (sans re-rendre l'écran).
 function simulerPER() {
   const inp = document.getElementById('perMontant');
   const out = document.getElementById('perOut');
@@ -1050,11 +1110,9 @@ function simulerPER() {
   const params = store.data.fiscalParams;
   let versement = Math.max(0, Number(inp.value) || 0);
   if (!versement) { out.innerHTML = 'Saisis un montant pour voir l\'économie d\'impôt et ton effort d\'épargne réel.'; return; }
-
   const plafond = (typeof p.plafondPERExact === 'number' && p.plafondPERExact > 0) ? p.plafondPERExact : null;
   let note = '';
   if (plafond && versement > plafond) { versement = plafond; note = ` (limité à ton plafond de ${EURO(plafond)})`; }
-
   let economie;
   if (typeof p.revenuNetImposableExact === 'number') {
     const r = p.revenuNetImposableExact;
@@ -1062,7 +1120,7 @@ function simulerPER() {
     economie = calcIR(r, parts, params) - calcIR(Math.max(0, r - versement), parts, params);
   } else {
     const tmi = typeof p.tmiExacte === 'number' ? p.tmiExacte : estimeTMI(p);
-    economie = versement * tmi; // estimation par la TMI (avis si dispo, sinon tranche déclarée)
+    economie = versement * tmi;
   }
   economie = Math.max(0, Math.round(economie));
   const effort = Math.max(0, Math.round(versement - economie));
@@ -1078,6 +1136,7 @@ function screenSettings() {
       <div class="set-group">
         <button class="set-row" data-action="restart">🔄 Refaire mon profil</button>
         <button class="set-row" data-go="avis-import">📄 Importer mon avis d'impôt ${store.profile && store.profile.sourceAvis ? '<span class="set-flag">✓ chiffres exacts actifs</span>' : '<span class="set-flag set-flag-soft">affiner le bilan</span>'}</button>
+        <button class="set-row" data-go="profil-plus">⚙️ Affiner mon profil (patrimoine, retraite…)</button>
         <button class="set-row" data-go="prospective">🔮 Ce qui change (lois en cours & budget 2027)</button>
         <button class="set-row" data-go="programmes">🗳️ Programmes 2027 : impact sur moi</button>
         <button class="set-row" data-go="paywall">${store.premium ? '⭐ Premium actif — gérer / autre appareil' : '🔓 Passer à Premium / activer une clé'}</button>
@@ -1109,6 +1168,7 @@ function render() {
     evenements: screenEvenements, 'evenement-detail': screenEvenementDetail,
     prospective: screenProspective, programmes: screenProgrammes,
     'verif-declaration': screenVerifDeclaration, licence: screenLicence,
+    'profil-plus': screenProfilPlus,
   };
   app.innerHTML = (screens[store.route] || screenOnboarding)();
 }
@@ -1125,7 +1185,6 @@ app.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-go],[data-action],[data-pick],[data-module],[data-lever],[data-lever-detail],[data-quiz],[data-event]');
   if (!t) return;
 
-  // Accès « générique » aux droits (depuis le bilan) : on réinitialise le contexte d'estimation.
   if (t.dataset.go === 'droits') return go('droits', { droitsRetour: 'bilan', estimationContexte: null, estimInputs: null });
   if (t.dataset.go) return go(t.dataset.go);
 
@@ -1159,14 +1218,13 @@ app.addEventListener('click', async (e) => {
   if (a === 'subscribe') return lancerCheckout();
   if (a === 'enterKey') return go('licence');
   if (a === 'licValider') return licValider();
+  if (a === 'profilPlusSave') return profilPlusSave();
 });
 
-// Simulateur PER : recalcul en direct à chaque frappe.
 app.addEventListener('input', (e) => {
   if (e.target.id === 'perMontant') simulerPER();
 });
 
-// filtre zéro dépense (toggle) + import de fichier avis
 app.addEventListener('change', (e) => {
   if (e.target.id === 'zeroDep') {
     store.profile.filtreZeroDepense = e.target.checked;
@@ -1179,11 +1237,21 @@ app.addEventListener('change', (e) => {
   }
 });
 
-// ── Paiement Premium (client) ─────────────────────────────────────────────────
-// Parcours : « Passer à Premium » → /api/checkout → Stripe Checkout → page /merci qui
-// active la clé localement. La clé est aussi saisissable à la main (autre appareil) via
-// l'écran « licence ». Tant que Stripe n'est pas configuré, /api/premium-config répond
-// enabled:false et on affiche un message « bientôt ».
+// Enregistre les champs du mini-profil (patrimoine & retraite) dans le profil local.
+function profilPlusSave() {
+  if (!store.profile) store.profile = {};
+  document.querySelectorAll('[data-plus]').forEach((inp) => {
+    const key = inp.dataset.plus;
+    const raw = (inp.value || '').trim();
+    if (raw === '') { delete store.profile[key]; return; }
+    const n = parseFloat(raw.replace(',', '.'));
+    if (Number.isFinite(n)) store.profile[key] = n;
+  });
+  save();
+  go('programmes');
+}
+
+// ── Paiement Premium (client) ──
 async function lancerCheckout() {
   try {
     const cfg = await fetch('/api/premium-config', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ enabled: false }));
@@ -1226,8 +1294,6 @@ async function licValider() {
   }
 }
 
-// Revalidation de la licence au démarrage (best-effort). Garde l'accès hors-ligne grâce au
-// drapeau local, et le confirme/invalide en ligne (ex. abonnement résilié).
 function revaliderLicence() {
   let licKey = null;
   try { licKey = localStorage.getItem('boussole.licenseKey'); } catch (_) {}
@@ -1242,9 +1308,7 @@ function revaliderLicence() {
     .catch(() => {});
 }
 
-// Extraction LOCALE du texte de l'avis (PDF via pdf.js, image via tesseract.js),
-// chargées à la demande depuis un CDN. Aucune donnée n'est envoyée : les libs
-// tournent dans le navigateur, le fichier ne quitte jamais l'appareil.
+// ── Lecture locale de l'avis (pdf.js / OCR) ──
 const CDN = {
   pdfjs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.min.mjs',
   pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.5.136/pdf.worker.min.mjs',
@@ -1258,22 +1322,18 @@ function setAvisStatus(html) {
 
 async function extraireTextePDF(file) {
   const pdfjs = await import(/* @vite-ignore */ CDN.pdfjs);
-  // Le worker est sur un autre domaine (CDN). On le charge en blob same-origin pour
-  // éviter le blocage cross-origin du constructeur Worker (cause n°1 d'échec pdf.js v4).
   if (pdfjs.GlobalWorkerOptions) {
     try {
       const code = await (await fetch(CDN.pdfWorker)).text();
-      pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(
-        new Blob([code], { type: 'text/javascript' }),
-      );
+      pdfjs.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
     } catch (_) {
-      pdfjs.GlobalWorkerOptions.workerSrc = CDN.pdfWorker; // repli : URL directe
+      pdfjs.GlobalWorkerOptions.workerSrc = CDN.pdfWorker;
     }
   }
   const buf = await file.arrayBuffer();
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
   let texte = '';
-  const max = Math.min(pdf.numPages, 4); // l'info utile est sur les 1res pages
+  const max = Math.min(pdf.numPages, 4);
   for (let i = 1; i <= max; i++) {
     const page = await pdf.getPage(i);
     const content = await page.getTextContent();
@@ -1295,27 +1355,21 @@ async function traiterFichierAvis(file) {
     setAvisStatus('⏳ Analyse du document sur ton appareil…');
     const isPDF = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
     const texte = isPDF ? await extraireTextePDF(file) : await extraireTexteImage(file);
-    // PDF scanné (image, sans couche texte) -> peu/pas de texte : on signale et on bascule.
     if (isPDF && texte.replace(/\s/g, '').length < 30) {
       throw new Error('PDF sans texte sélectionnable (probablement scanné). Réessaie avec une photo de l\'avis (lecture par OCR), ou saisis tes chiffres à la main.');
     }
     const res = parseAvisText(texte);
-    store.avis = res; // on garde seulement le texte extrait/les champs, pas le fichier
+    store.avis = res;
     go('avis-validation');
   } catch (err) {
     const cause = !navigator.onLine
       ? 'Hors-ligne : la lecture PDF/photo nécessite une connexion la première fois (téléchargement de l\'outil de lecture).'
       : `Détail : ${esc(String(err && err.message ? err.message : err))}`;
-    setAvisStatus(
-      `⚠️ <strong>Lecture automatique impossible.</strong><br>${cause}<br>` +
-        `Tu peux <strong>saisir tes chiffres à la main</strong> avec le bouton ci-dessous.`,
-    );
+    setAvisStatus(`⚠️ <strong>Lecture automatique impossible.</strong><br>${cause}<br>Tu peux <strong>saisir tes chiffres à la main</strong> avec le bouton ci-dessous.`);
   }
 }
 
-// Applique les chiffres validés au profil, puis recalcule le bilan.
 function validerAvis() {
-  // On relit les inputs (l'utilisateur a pu corriger).
   const champs = {};
   document.querySelectorAll('[data-champ]').forEach((input) => {
     const key = input.dataset.champ;
@@ -1323,7 +1377,7 @@ function validerAvis() {
     if (raw === '') { champs[key] = null; return; }
     let n = parseFloat(raw.replace(',', '.'));
     if (!Number.isFinite(n)) { champs[key] = null; return; }
-    if (input.dataset.type === 'pct') n = n > 1 ? n / 100 : n; // % saisi -> fraction
+    if (input.dataset.type === 'pct') n = n > 1 ? n / 100 : n;
     champs[key] = n;
   });
   const patch = profilDepuisAvis(champs);
@@ -1349,10 +1403,6 @@ function handleQuiz(btn) {
   save();
 }
 
-// Cache local des réponses « Approfondir » : une même demande (module + version des
-// paramètres fiscaux) n'appelle l'API qu'une fois. Économise les appels facturés et
-// permet de relire hors-ligne. Clé liée à la version des params : un changement de
-// fiscal-params.json invalide naturellement le cache.
 const APPRO_CACHE_KEY = 'boussole.approCache.v1';
 function approCacheLire(k) {
   try { return (JSON.parse(localStorage.getItem(APPRO_CACHE_KEY)) || {})[k] || null; } catch (_) { return null; }
@@ -1362,7 +1412,7 @@ function approCacheEcrire(k, data) {
     const c = JSON.parse(localStorage.getItem(APPRO_CACHE_KEY)) || {};
     c[k] = data;
     localStorage.setItem(APPRO_CACHE_KEY, JSON.stringify(c));
-  } catch (_) { /* quota plein : on ignore, ce n'est qu'un cache */ }
+  } catch (_) {}
 }
 
 function inlineMd(t) {
@@ -1380,22 +1430,11 @@ function renderMarkdown(md) {
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) { closeList(); continue; }
-    if (/^#{1,6}\s+/.test(line)) {
-      closeList();
-      out.push(`<h4>${inlineMd(line.replace(/^#{1,6}\s+/, ''))}</h4>`);
-    } else if (/^([-*•‣·]|\d+[.)])\s+/.test(line)) {
-      if (!inList) { out.push('<ul>'); inList = true; }
-      out.push(`<li>${inlineMd(line.replace(/^([-*•‣·]|\d+[.)])\s+/, ''))}</li>`);
-    } else if (/^(-{2,}|—|=+)$/.test(line)) {
-      closeList();
-      out.push('<hr>');
-    } else if (/^[>›»]\s?/.test(line)) {
-      closeList();
-      out.push(`<p class="appro-quote">${inlineMd(line.replace(/^[>›»]\s?/, ''))}</p>`);
-    } else {
-      closeList();
-      out.push(`<p>${inlineMd(line)}</p>`);
-    }
+    if (/^#{1,6}\s+/.test(line)) { closeList(); out.push(`<h4>${inlineMd(line.replace(/^#{1,6}\s+/, ''))}</h4>`); }
+    else if (/^([-*•‣·]|\d+[.)])\s+/.test(line)) { if (!inList) { out.push('<ul>'); inList = true; } out.push(`<li>${inlineMd(line.replace(/^([-*•‣·]|\d+[.)])\s+/, ''))}</li>`); }
+    else if (/^(-{2,}|—|=+)$/.test(line)) { closeList(); out.push('<hr>'); }
+    else if (/^[>›»]\s?/.test(line)) { closeList(); out.push(`<p class="appro-quote">${inlineMd(line.replace(/^[>›»]\s?/, ''))}</p>`); }
+    else { closeList(); out.push(`<p>${inlineMd(line)}</p>`); }
   }
   closeList();
   return out.join('') || `<p>${inlineMd(md)}</p>`;
@@ -1414,21 +1453,14 @@ async function approfondir(moduleId) {
   out.hidden = false;
   const m = store.data.modules.find((x) => x.id === moduleId);
   const cacheKey = `${moduleId}@${store.data.fiscalParams.version}`;
-
-  // 1) Cache : si déjà demandé, on réutilise (aucun appel API).
   const hit = approCacheLire(cacheKey);
   if (hit) { renduAppro(out, hit, true); return; }
-
   out.innerHTML = '<p class="loading">Recherche dans la base de connaissances…</p>';
   try {
     const res = await fetch('/api/approfondir', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        moduleId,
-        question: `Donne une précision pédagogique sur : ${m.titre}`,
-        fiscalParams: extraitPertinent(moduleId),
-      }),
+      body: JSON.stringify({ moduleId, question: `Donne une précision pédagogique sur : ${m.titre}`, fiscalParams: extraitPertinent(moduleId) }),
     });
     if (!res.ok) throw new Error('proxy indisponible');
     const data = await res.json();
@@ -1439,7 +1471,6 @@ async function approfondir(moduleId) {
   }
 }
 
-// On ne transmet au proxy qu'un extrait pertinent des paramètres (bornage anti-hallucination §7.2)
 function extraitPertinent(moduleId) {
   const fp = store.data.fiscalParams;
   const map = {
@@ -1452,8 +1483,6 @@ function extraitPertinent(moduleId) {
   return sub;
 }
 
-// Chiffrage opt-in des droits sociaux via le proxy OpenFisca (/api/droits-estimation).
-// Seul appel de l'app qui transmet des données — déclenché uniquement sur action explicite.
 const EURO = (n) => Math.round(n).toLocaleString('fr-FR') + ' €';
 const LIBELLE_AIDE = {
   rsa: 'RSA', prime_activite: "Prime d'activité", aide_logement: 'Aide au logement',
@@ -1472,7 +1501,6 @@ async function estimerDroits() {
     loyer: Number(val('estLoyer')) || 0,
     codePostal: (val('estCodePostal') || '').trim(),
   };
-  // Le panorama d'adéquation reflète désormais les éléments saisis (cohérence avec l'estimation).
   store.estimInputs = payload;
   const pano = document.getElementById('droitsPanorama');
   if (pano) pano.innerHTML = panoramaDroits(profilEffectif());
@@ -1496,8 +1524,6 @@ async function estimerDroits() {
   }
 }
 
-// Export des échéances fiscales au format iCalendar (.ics), généré SUR L'APPAREIL.
-// Évènements « journée entière » avec rappel 7 jours avant. Aucune donnée transmise.
 function icsEsc(s) {
   return String(s).replace(/[\\;,]/g, (c) => '\\' + c).replace(/\n/g, '\\n');
 }
@@ -1538,9 +1564,8 @@ async function boot() {
   app.innerHTML = '<div class="boot">🧭<p>Chargement…</p></div>';
   store.data = await loadData();
   store.route = store.profile ? 'bilan' : 'onboarding';
-  // Raccourcis du manifeste (Android / écran d'accueil) : /?ecran=droits, chiffrage, etc.
   const ecran = new URLSearchParams(location.search).get('ecran');
-  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective', 'programmes', 'verif-declaration'];
+  const raccourcis = ['droits', 'chiffrage', 'evenements', 'niches', 'library', 'checklist', 'settings', 'prospective', 'programmes', 'verif-declaration', 'profil-plus'];
   if (store.profile && ecran && raccourcis.includes(ecran)) store.route = ecran;
   render();
   try { history.replaceState(navState(), ''); } catch (_) {}

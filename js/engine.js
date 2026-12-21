@@ -5,7 +5,7 @@
 
 // Version de build affichable dans l'app (Réglages). À incrémenter avec le cache du
 // service worker (sw.js) pour que l'utilisateur puisse vérifier qu'il est bien à jour.
-export const BUILD = 'v37';
+export const BUILD = 'v39';
 
 const euros = (n) => Math.round(n).toLocaleString('fr-FR') + ' €';
 const pct = (t) => Math.round(t * 100) + ' %';

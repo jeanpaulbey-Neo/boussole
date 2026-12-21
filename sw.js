@@ -2,7 +2,7 @@
 // App shell + JS : cache-first. Données fiscales (/shared/data) : network-first avec
 // repli sur le cache. Les /api/* ne sont JAMAIS mis en cache (paiement, licence, estimation).
 
-const VERSION = 'boussole-v41';
+const VERSION = 'boussole-v42';
 const SHELL = [
   '/',
   '/index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   '/js/data.js',
   '/js/avis.js',
   '/js/a11y.js',
+  '/js/impact.js',
   '/accessibilite.html',
   '/cgv.html',
   '/mentions-legales.html',

@@ -21,7 +21,36 @@
 }
 
 /* ── Marge basse sûre sous la barre d'onglets (encoche / barre d'accueil) ── */
-.scroll { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.scroll { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* ── Tuiles de navigation du bilan ──────────────────────────────────────────
+   Les boutons « plein largeur » du bilan (data-go) deviennent des tuiles lisibles :
+   texte aligné à gauche, fond doux, chevron à droite, effet au survol. */
+.scroll > .btn-ghost[data-go] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 12px);
+  padding: 15px 46px 15px 16px;
+  position: relative;
+  transition: transform .14s ease, background .14s ease, border-color .14s ease;
+}
+.scroll > .btn-ghost[data-go]::after {
+  content: '›';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-mute);
+  font-size: 1.5em;
+  line-height: 1;
+  font-weight: 400;
+}
 
 /* ── Palier TABLETTE (600–859 px) : on élargit et on passe en 2 colonnes ── */
 @media (min-width: 600px) and (max-width: 859.98px) {
@@ -35,6 +64,8 @@
 @media (min-width: 860px) {
   /* Cadre applicatif centré, un peu plus large que la base 960. */
   .scroll { max-width: 760px; }
+  /* Plus d'air sous le contenu pour qu'il ne passe pas sous la pilule flottante. */
+  .scroll { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 
   /* La barre devient une « pilule » flottante centrée (plutôt qu'une barre
      étirée façon mobile), posée au-dessus du contenu. */
@@ -53,6 +84,9 @@
   .tab span { font-size: 13px; }
   .tab.active { background: color-mix(in srgb, var(--green) 14%, transparent); }
   .tab.active::before { display: none; } /* le fond « pilule » remplace le trait du haut */
+
+  /* Les tuiles de navigation s'affichent en 2 colonnes (tableau de bord). */
+  .scroll > .btn-ghost[data-go] { margin: 0; }
 }
 
 /* ── GRAND ÉCRAN (≥ 1200 px) : plus d'espace de lecture ─────────────────── */
@@ -73,9 +107,13 @@
     transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
   }
-  .btn-ghost:hover, .set-row:hover {
-    background: color-mix(in srgb, var(--green) 7%, transparent);
+  .scroll > .btn-ghost[data-go]:hover {
+    background: color-mix(in srgb, var(--green) 9%, var(--surface-2));
+    border-color: color-mix(in srgb, var(--green) 40%, var(--border));
+    transform: translateY(-1px);
   }
+  .scroll > .btn-ghost[data-go]:hover::after { color: var(--green); }
+  .set-row:hover { background: color-mix(in srgb, var(--green) 7%, transparent); }
   .tab:hover { color: var(--green); }
   .lien-inline:hover { text-decoration: underline; }
 }

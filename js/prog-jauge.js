@@ -30,6 +30,57 @@ function lireProfil() {
   try { return JSON.parse(localStorage.getItem('boussole.profile')) || {}; } catch (_) { return {}; }
 }
 
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const euroSigne = (n) => (n >= 0 ? '+' : '−') + Math.abs(Math.round(n)).toLocaleString('fr-FR') + ' €';
+const tronque = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
+
+// Carte « verdict » : met en avant, de façon ÉQUILIBRÉE et NEUTRE, la mesure chiffrée la
+// plus favorable ET la plus coûteuse pour l'utilisateur (avec source + provenance). On ne
+// classe pas les forces entre elles et on ne recommande rien : on éclaire les deux extrêmes
+// du chiffre héro. N'affiche que ce qui est réellement chiffré (jamais de montant inventé).
+function construireVerdict(mesures, profile, params, echelle) {
+  const provEmoji = (code) => {
+    const e = (echelle || []).find((x) => x.code === code);
+    return e ? e.emoji : '•';
+  };
+  const chiffrees = [];
+  (mesures || []).forEach((m) => {
+    let r;
+    try { r = impactMesure(m, profile, params); } catch (_) { return; }
+    if (!r || (r.etat !== 'CHIFFRE' && r.etat !== 'FOURCHETTE')) return;
+    const mid = ((r.min || 0) + (r.max || 0)) / 2;
+    if (!isFinite(mid) || Math.round(mid) === 0) return;
+    chiffrees.push({ mid, m });
+  });
+  if (!chiffrees.length) return null;
+
+  const gains = chiffrees.filter((x) => x.mid > 0).sort((a, b) => b.mid - a.mid);
+  const couts = chiffrees.filter((x) => x.mid < 0).sort((a, b) => a.mid - b.mid);
+  const best = gains[0] || null;
+  const worst = couts[0] || null;
+  if (!best && !worst) return null;
+
+  const ligne = (x, couleur, picto) => {
+    if (!x) return '';
+    const m = x.m;
+    return `<div style="display:flex;gap:10px;align-items:baseline;margin-top:6px">
+      <span style="flex:0 0 auto;font-weight:700;color:${couleur};white-space:nowrap">${picto} ${euroSigne(x.mid)}<span style="font-weight:400;font-size:11px"> /an</span></span>
+      <span style="min-width:0;font-size:12.5px;color:var(--ink-soft)">${provEmoji(m.provenance)} <strong>${esc(m.source)}</strong> — ${esc(tronque(m.mesure, 90))}</span>
+    </div>`;
+  };
+
+  const div = document.createElement('div');
+  div.id = 'prog-verdict';
+  div.style.margin = '0 0 12px';
+  div.innerHTML = `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px">
+    <div style="font-size:12px;font-weight:600;color:var(--ink);letter-spacing:.02em">Ce qui pèse le plus pour toi (parmi les mesures chiffrées)</div>
+    ${ligne(best, '#0f6e56', '✅')}
+    ${ligne(worst, '#a32d2d', '⚠️')}
+    <p style="font-size:11px;color:var(--ink-mute);margin:8px 0 0">Les deux extrêmes de ton impact chiffré — ni classement des forces, ni recommandation de vote.</p>
+  </div>`;
+  return div;
+}
+
 function construireJauge(mesures, profile, params) {
   // Dénominateur FIXE : mesures dont le type peut donner un €, quel que soit le profil.
   const chiffrables = (mesures || []).filter((m) => m && m.impact && TYPES_CHIFFRABLES.has(m.impact.type));
@@ -96,7 +147,14 @@ async function majJauge() {
     // Le rendu a pu changer pendant l'await : on revérifie.
     const cta2 = ctaProgrammes();
     if (!cta2 || document.getElementById('prog-jauge')) return;
-    const jauge = construireJauge(mesures, lireProfil(), d.fiscalParams);
+    const profil = lireProfil();
+    const echelle = (d.programmes && d.programmes.echelle_provenance) || [];
+    // Carte « verdict » (au-dessus du CTA) + jauge de complétude (sous le CTA).
+    if (!document.getElementById('prog-verdict')) {
+      const verdict = construireVerdict(mesures, profil, d.fiscalParams, echelle);
+      if (verdict) cta2.insertAdjacentElement('beforebegin', verdict);
+    }
+    const jauge = construireJauge(mesures, profil, d.fiscalParams);
     if (jauge) cta2.insertAdjacentElement('afterend', jauge);
   } catch (_) { /* best-effort : silence */ }
 }

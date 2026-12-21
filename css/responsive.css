@@ -1,0 +1,81 @@
+/* Ergonomie adaptative par appareil — chargée APRÈS styles.css et a11y.css.
+   Complète le responsive de base (560 px mobile, 860 px desktop) avec :
+   petits téléphones, mode paysage, palier tablette, barre d'onglets flottante sur
+   grand écran, confort grand écran, et affordances au survol (souris). Réutilise les
+   variables du thème (var(--...)) : cohérent en clair comme en sombre. */
+
+/* ── Très petits téléphones (≤ 360 px de large) ─────────────────────────── */
+@media (max-width: 360px) {
+  .scroll { padding-left: 14px; padding-right: 14px; }
+  .topbar h1 { font-size: 17px; }
+  .lever-card h3, .niche-card h3 { font-size: 16px; }
+  .tab span { font-size: 10px; }
+}
+
+/* ── Téléphone en paysage / écrans bas (hauteur ≤ 500 px) ───────────────── */
+@media (orientation: landscape) and (max-height: 500px) {
+  .accueil-hero, .onboarding { padding-top: 16px; padding-bottom: 16px; gap: 14px; }
+  .compass { font-size: 48px; }
+  .accueil-hero h1, .onboarding h1 { font-size: clamp(26px, 7vh, 34px); }
+  .scroll { padding-top: 12px; }
+}
+
+/* ── Marge basse sûre sous la barre d'onglets (encoche / barre d'accueil) ── */
+.scroll { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+/* ── Palier TABLETTE (600–859 px) : on élargit et on passe en 2 colonnes ── */
+@media (min-width: 600px) and (max-width: 859.98px) {
+  #app { max-width: 720px; }
+  .tabbar { max-width: 720px; }
+  .scroll { max-width: 640px; margin-left: auto; margin-right: auto; width: 100%; }
+  .lever-list, .niche-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+}
+
+/* ── ORDINATEUR (≥ 860 px) : barre d'onglets flottante + confort ─────────── */
+@media (min-width: 860px) {
+  /* Cadre applicatif centré, un peu plus large que la base 960. */
+  .scroll { max-width: 760px; }
+
+  /* La barre devient une « pilule » flottante centrée (plutôt qu'une barre
+     étirée façon mobile), posée au-dessus du contenu. */
+  .tabbar {
+    left: 50%; right: auto; transform: translateX(-50%);
+    width: auto; max-width: none; bottom: 18px;
+    gap: 4px; padding: 6px 10px;
+    border: 1px solid var(--border); border-radius: 999px;
+    box-shadow: var(--shadow-lg);
+  }
+  .tab {
+    flex: 0 0 auto; min-width: 96px;
+    padding: 8px 16px 9px; border-radius: 999px;
+    flex-direction: row; gap: 8px; font-size: 18px;
+  }
+  .tab span { font-size: 13px; }
+  .tab.active { background: color-mix(in srgb, var(--green) 14%, transparent); }
+  .tab.active::before { display: none; } /* le fond « pilule » remplace le trait du haut */
+}
+
+/* ── GRAND ÉCRAN (≥ 1200 px) : plus d'espace de lecture ─────────────────── */
+@media (min-width: 1200px) {
+  #app { max-width: 1040px; }
+  .scroll { max-width: 880px; padding-left: 28px; padding-right: 28px; }
+  .lib-grid { grid-template-columns: repeat(3, 1fr); }
+  /* Les cartes restent en 2 colonnes : plus lisibles que 3 pour du texte dense. */
+  .lever-list, .niche-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Affordances au SURVOL (souris / trackpad uniquement) ───────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .lever-card, .niche-card, .lib-card {
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .lever-card:hover, .niche-card:hover, .lib-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .btn-ghost:hover, .set-row:hover {
+    background: color-mix(in srgb, var(--green) 7%, transparent);
+  }
+  .tab:hover { color: var(--green); }
+  .lien-inline:hover { text-decoration: underline; }
+}

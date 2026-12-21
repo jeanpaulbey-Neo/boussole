@@ -1,5 +1,5 @@
 {
-  "version": "2027.0",
+  "version": "2027.1",
   "date_maj": "2026-12-20",
   "_avertissement": "Panorama PÉDAGOGIQUE et PROSPECTIF des évolutions fiscales et sociales en cours. Ce n'est NI un conseil personnalisé NI une certitude juridique : un texte peut être modifié, censuré par le Conseil constitutionnel, ou corrigé par décret. Chaque item indique son degré de certitude et sa source. Vérifie toujours sur Légifrance / impots.gouv.fr / service-public.fr avant d'agir.",
   "contexte": {
@@ -8,11 +8,36 @@
     "source": "LégiFiscal ; Assemblée nationale (dossier PLF 2027) ; Sénat"
   },
   "echelle_certitude": [
-    { "niveau": "VOTE", "emoji": "🟢", "label": "Voté / promulgué", "sens": "Loi en vigueur ou promulguée : s'applique." },
-    { "niveau": "ADOPTE_CC", "emoji": "🟢", "label": "Adopté — attente Conseil constitutionnel", "sens": "Voté par le Parlement, en attente de validation avant promulgation. Très probable, sauf censure." },
-    { "niveau": "PROBABLE", "emoji": "🟡", "label": "Dans le texte adopté, à confirmer", "sens": "Figure dans le budget adopté mais la rédaction finale / un décret d'application reste à confirmer." },
-    { "niveau": "INCERTAIN", "emoji": "🟠", "label": "En débat / incertain", "sens": "Mesure proposée ou discutée, sans décision stabilisée." },
-    { "niveau": "ECARTE", "emoji": "⚪️", "label": "Écarté / abandonné", "sens": "Mesure envisagée puis retirée : n'entre pas en vigueur." }
+    {
+      "niveau": "VOTE",
+      "emoji": "🟢",
+      "label": "Voté / promulgué",
+      "sens": "Loi en vigueur ou promulguée : s'applique."
+    },
+    {
+      "niveau": "ADOPTE_CC",
+      "emoji": "🟢",
+      "label": "Adopté — attente Conseil constitutionnel",
+      "sens": "Voté par le Parlement, en attente de validation avant promulgation. Très probable, sauf censure."
+    },
+    {
+      "niveau": "PROBABLE",
+      "emoji": "🟡",
+      "label": "Dans le texte adopté, à confirmer",
+      "sens": "Figure dans le budget adopté mais la rédaction finale / un décret d'application reste à confirmer."
+    },
+    {
+      "niveau": "INCERTAIN",
+      "emoji": "🟠",
+      "label": "En débat / incertain",
+      "sens": "Mesure proposée ou discutée, sans décision stabilisée."
+    },
+    {
+      "niveau": "ECARTE",
+      "emoji": "⚪️",
+      "label": "Écarté / abandonné",
+      "sens": "Mesure envisagée puis retirée : n'entre pas en vigueur."
+    }
   ],
   "items": [
     {
@@ -26,7 +51,13 @@
       "consequence": "À revenu égal, tu ne paies pas plus d'impôt du seul fait de l'inflation. Si ton salaire a augmenté d'environ 2 % en 2026, ta tranche ne bouge en principe pas. Mesure protectrice pour ~20 millions de foyers.",
       "concernes": "Tous les foyers imposables (et ceux proches du seuil d'imposition).",
       "sens": "FAVORABLE",
-      "sources": ["LégiFiscal (PLF 2027)", "economie.gouv.fr"]
+      "sources": [
+        "LégiFiscal (PLF 2027)",
+        "economie.gouv.fr"
+      ],
+      "concerne": [
+        "imposable"
+      ]
     },
     {
       "id": "abattement_10_retraites_2027",
@@ -39,7 +70,13 @@
       "consequence": "Les retraités aux pensions élevées pourraient voir leur revenu imposable augmenter un peu, donc leur impôt. Les petites et moyennes pensions, dont l'abattement reste sous le plafond, ne sont pas touchées.",
       "concernes": "Retraités dont 10 % de la pension dépasse le nouveau plafond (pensions élevées).",
       "sens": "DEFAVORABLE",
-      "sources": ["toutsurmesfinances.com (PLF 2027)", "à recouper sur le texte adopté"]
+      "sources": [
+        "toutsurmesfinances.com (PLF 2027)",
+        "à recouper sur le texte adopté"
+      ],
+      "concerne": [
+        "retraite"
+      ]
     },
     {
       "id": "gel_apl_prime_activite_2027",
@@ -52,7 +89,13 @@
       "consequence": "Si tu touches l'APL ou la prime d'activité, le montant ne devrait pas augmenter en 2027 : à prix qui montent, c'est une légère perte de pouvoir d'achat. Aucune démarche de ta part ; c'est le barème qui n'évolue pas.",
       "concernes": "Bénéficiaires de l'APL et/ou de la prime d'activité.",
       "sens": "DEFAVORABLE",
-      "sources": ["toutsurmesfinances.com (PLF 2027)", "à confirmer sur décrets de revalorisation"]
+      "sources": [
+        "toutsurmesfinances.com (PLF 2027)",
+        "à confirmer sur décrets de revalorisation"
+      ],
+      "concerne": [
+        "aides"
+      ]
     },
     {
       "id": "indexation_minima_2027",
@@ -65,7 +108,13 @@
       "consequence": "Si tu touches le RSA, l'AAH ou l'ASPA, le montant devrait suivre l'inflation (hausse habituelle au 1er avril). Vérifie le nouveau montant sur caf.fr après la revalorisation.",
       "concernes": "Bénéficiaires du RSA, de l'AAH, de l'ASPA.",
       "sens": "FAVORABLE",
-      "sources": ["toutsurmesfinances.com (PLF 2027)", "caf.fr (barèmes à paraître)"]
+      "sources": [
+        "toutsurmesfinances.com (PLF 2027)",
+        "caf.fr (barèmes à paraître)"
+      ],
+      "concerne": [
+        "aides"
+      ]
     },
     {
       "id": "emploi_domicile_2027",
@@ -78,7 +127,13 @@
       "consequence": "Pas de changement attendu pour 2027 : l'avantage de 50 % et les plafonds restent. À surveiller pour les années suivantes (un rabot du taux ou du plafond revient chaque année dans les discussions).",
       "concernes": "Toute personne employant quelqu'un à domicile ou via un organisme (Cesu).",
       "sens": "NEUTRE",
-      "sources": ["placement.meilleurtaux.com", "cabinet Kohen (analyse budget 2027)"]
+      "sources": [
+        "placement.meilleurtaux.com",
+        "cabinet Kohen (analyse budget 2027)"
+      ],
+      "concerne": [
+        "emploi_domicile"
+      ]
     },
     {
       "id": "plafond_niches_2027",
@@ -91,7 +146,13 @@
       "consequence": "Pour la plupart des particuliers, rien ne change dans le calcul des réductions et crédits plafonnés. Les grandes niches des ménages (emploi à domicile, garde d'enfant, dons) sont préservées.",
       "concernes": "Foyers utilisant plusieurs réductions/crédits d'impôt.",
       "sens": "NEUTRE",
-      "sources": ["francetransactions.com", "renseignementeconomique.fr (annexe dépenses fiscales PLF 2027)"]
+      "sources": [
+        "francetransactions.com",
+        "renseignementeconomique.fr (annexe dépenses fiscales PLF 2027)"
+      ],
+      "concerne": [
+        "imposable"
+      ]
     },
     {
       "id": "cdhr_2027",
@@ -104,7 +165,13 @@
       "consequence": "Sans effet pour la très grande majorité des foyers. Ne concerne que les très hauts revenus, qui doivent vérifier leur imposition minimale.",
       "concernes": "Revenus très élevés (> 250 000 € / 500 000 €).",
       "sens": "DEFAVORABLE",
-      "sources": ["Sénat (PLF 2027)", "Mayer Brown (loi de finances)"]
+      "sources": [
+        "Sénat (PLF 2027)",
+        "Mayer Brown (loi de finances)"
+      ],
+      "concerne": [
+        "hauts_revenus"
+      ]
     },
     {
       "id": "lmnp_2027",
@@ -117,7 +184,13 @@
       "consequence": "Si tu loues (ou envisages de louer) en meublé, l'avantage fiscal du LMNP pourrait être moins intéressant à terme. À suivre avant tout nouvel investissement ; aucune urgence pour l'existant.",
       "concernes": "Loueurs en meublé non professionnels (LMNP), actuels ou futurs.",
       "sens": "DEFAVORABLE",
-      "sources": ["lmnp-facile.fr", "à confirmer sur le texte adopté"]
+      "sources": [
+        "lmnp-facile.fr",
+        "à confirmer sur le texte adopté"
+      ],
+      "concerne": [
+        "immobilier_locatif"
+      ]
     },
     {
       "id": "pinel_clos",
@@ -130,7 +203,13 @@
       "consequence": "Impossible de souscrire un nouveau Pinel. Si tu as un engagement en cours, continue de le reporter dans ta déclaration. Pour investir aujourd'hui, regarde Loc'Avantages ou Denormandie.",
       "concernes": "Investisseurs immobiliers locatifs.",
       "sens": "NEUTRE",
-      "sources": ["service-public.fr", "impots.gouv.fr"]
+      "sources": [
+        "service-public.fr",
+        "impots.gouv.fr"
+      ],
+      "concerne": [
+        "immobilier_locatif"
+      ]
     },
     {
       "id": "taxe_petits_colis",
@@ -143,7 +222,13 @@
       "consequence": "Tes achats de petits articles sur certaines plateformes en ligne hors Union européenne peuvent coûter 2 € de plus par article. Sans effet sur les achats auprès de commerçants français / européens.",
       "concernes": "Acheteurs sur plateformes d'import à bas prix.",
       "sens": "DEFAVORABLE",
-      "sources": ["Mayer Brown (LF 2026)", "Sénat"]
+      "sources": [
+        "Mayer Brown (LF 2026)",
+        "Sénat"
+      ],
+      "concerne": [
+        "tous"
+      ]
     }
   ]
 }

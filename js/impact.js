@@ -27,6 +27,7 @@ export const CHAMPS_IMPACT = {
 
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : (v != null && v !== '' && isFinite(Number(v)) ? Number(v) : null));
 const aChamp = (p, k) => num(p && p[k]) != null && num(p[k]) > 0;
+const estRenseigne = (p, k) => num(p && p[k]) != null; // clé présente et finie (0 compris) = réponse donnée
 
 function manque(champs) {
   return { etat: 'MANQUE', manque: champs.map((c) => ({ champ: c, ...CHAMPS_IMPACT[c] })) };
@@ -77,8 +78,9 @@ export function impactMesure(mesure, profile, params) {
 
     // Baisse de TVA sur l'énergie (ex. 20 % → 5,5 %) : calcul à partir de ta facture TTC.
     case 'tva_energie': {
-      if (!aChamp(p, 'factureEnergieAnnuelle')) return manque(['factureEnergieAnnuelle']);
+      if (!estRenseigne(p, 'factureEnergieAnnuelle')) return manque(['factureEnergieAnnuelle']);
       const f = num(p.factureEnergieAnnuelle);
+      if (f <= 0) return { etat: 'HORS_CIBLE', note: "Aucune facture d'énergie renseignée : rien à chiffrer pour cette mesure." };
       const de = imp.deTaux ?? 0.20;
       const a = imp.aTaux ?? 0.055;
       const ht = f / (1 + de);
@@ -114,8 +116,9 @@ export function impactMesure(mesure, profile, params) {
 
     // Suppression de la flat tax (PFU 30 %) : barème + PS sur tes revenus du capital.
     case 'flat_tax_suppression': {
-      if (!aChamp(p, 'revenusCapitalAnnuels')) return manque(['revenusCapitalAnnuels']);
+      if (!estRenseigne(p, 'revenusCapitalAnnuels')) return manque(['revenusCapitalAnnuels']);
       const rc = num(p.revenusCapitalAnnuels);
+      if (rc <= 0) return { etat: 'HORS_CIBLE', note: "Tu n'as pas de revenus de placements : la suppression de la flat tax ne change rien pour toi." };
       const actuel = rc * 0.30;
       const apres = rc * ((tmi || 0) + PS_CAPITAL);
       const delta = Math.round(actuel - apres); // + si tu gagnes (TMI basse), − si tu perds (TMI haute)
@@ -127,7 +130,7 @@ export function impactMesure(mesure, profile, params) {
     case 'patrimoine_seuil': {
       const seuil = imp.seuil || 1300000;
       const total = (num(p.patrimoineImmobilierNet) || 0) + (num(p.patrimoineFinancier) || 0);
-      if (!aChamp(p, 'patrimoineImmobilierNet') && !aChamp(p, 'patrimoineFinancier')) {
+      if (!estRenseigne(p, 'patrimoineImmobilierNet') && !estRenseigne(p, 'patrimoineFinancier')) {
         return manque(['patrimoineImmobilierNet', 'patrimoineFinancier']);
       }
       return total >= seuil
@@ -136,7 +139,8 @@ export function impactMesure(mesure, profile, params) {
     }
 
     case 'succession': {
-      if (!aChamp(p, 'successionAttendue')) return manque(['successionAttendue']);
+      if (!estRenseigne(p, 'successionAttendue')) return manque(['successionAttendue']);
+      if (num(p.successionAttendue) <= 0) return { etat: 'HORS_CIBLE', note: 'Aucun héritage attendu renseigné : la réforme des droits de succession ne te concerne pas.' };
       return { etat: 'QUALITATIF', note: 'Un héritage est attendu : la réforme des droits de succession te concernerait (montant selon le lien de parenté et les abattements).' };
     }
 

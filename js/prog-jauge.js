@@ -30,6 +30,38 @@ function lireProfil() {
   try { return JSON.parse(localStorage.getItem('boussole.profile')) || {}; } catch (_) { return {}; }
 }
 
+async function chargerDonnees() {
+  if (!dataCache) { try { dataCache = await loadData(); } catch (_) { dataCache = null; } }
+  return dataCache;
+}
+
+const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+
+// Tags de ciblage dérivés du profil (vocabulaire partagé avec le champ `concerne` des
+// données). Sert à personnaliser l'écran « Ce qui change » : une mesure dont le ciblage
+// ne recoupe pas le profil est reléguée et grisée (ex. mesure retraités pour un salarié).
+function tagsProfil(p) {
+  const t = new Set(['tous']);
+  if (!p) return t;
+  if (p.estImposable === 'OUI' || p.estImposable === 'INCONNU') t.add('imposable');
+  if (p.statut === 'RETRAITE') t.add('retraite');
+  if (p.statut === 'SANS_EMPLOI' || p.estImposable === 'NON'
+      || p.revenuMensuelFoyer === '<1500' || p.revenuMensuelFoyer === '1500-2500') t.add('aides');
+  if (p.emploiDomicile === 'OUI' || p.emploiDomicile === 'POSSIBLE') t.add('emploi_domicile');
+  if (p.logement === 'PROPRIO_BAILLEUR') t.add('immobilier_locatif');
+  if (p.revenuMensuelFoyer === '>6000') t.add('hauts_revenus');
+  return t;
+}
+
+function ajouteChip(card, texte, couleur) {
+  if (card.dataset.persoChip === '1') return;
+  const chip = document.createElement('div');
+  chip.style.cssText = `font-size:11.5px;font-weight:600;color:${couleur};margin-bottom:6px`;
+  chip.textContent = texte;
+  card.insertBefore(chip, card.firstChild);
+  card.dataset.persoChip = '1';
+}
+
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const euroSigne = (n) => (n >= 0 ? '+' : '−') + Math.abs(Math.round(n)).toLocaleString('fr-FR') + ' €';
 const tronque = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
@@ -140,8 +172,8 @@ async function majJauge() {
     const cta = ctaProgrammes();
     if (!cta) return; // pas sur l'écran Programmes
     if (document.getElementById('prog-jauge')) return; // déjà posée pour ce rendu
-    if (!dataCache) dataCache = await loadData();
-    const d = dataCache;
+    const d = await chargerDonnees();
+    if (!d) return;
     const mesures = (d && d.programmes && d.programmes.mesures) || [];
     if (!mesures.length) return;
     // Le rendu a pu changer pendant l'await : on revérifie.
@@ -159,12 +191,58 @@ async function majJauge() {
   } catch (_) { /* best-effort : silence */ }
 }
 
+// Repère la liste de cartes de l'écran « Ce qui change » (prospective), ou null.
+function prospListe() {
+  const app = document.getElementById('app');
+  if (!app) return null;
+  const fresh = [...app.querySelectorAll('.freshness')].find((n) => /Prospective/.test(n.textContent || ''));
+  if (!fresh) return null;
+  const scroll = fresh.closest('.scroll') || app;
+  return scroll.querySelector('.niche-list');
+}
+
+// Personnalise « Ce qui change » : marque « Concerne ton profil » les mesures pertinentes,
+// grise et relègue en bas celles dont le ciblage ne recoupe pas le profil (ex. mesure
+// retraités pour un salarié). N'enlève rien : tout reste lisible, par souci de transparence.
+async function majProspective() {
+  try {
+    const liste = prospListe();
+    if (!liste || liste.dataset.perso === '1') return;
+    const d = await chargerDonnees();
+    if (!d) return;
+    const liste2 = prospListe();
+    if (!liste2 || liste2.dataset.perso === '1') return;
+    const items = (d.prospective && d.prospective.items) || [];
+    if (!items.length) return;
+    const parTitre = {};
+    items.forEach((it) => { parTitre[norm(it.titre)] = it; });
+    const tags = tagsProfil(lireProfil());
+    const nonConcerne = [];
+    [...liste2.querySelectorAll('.niche-card')].forEach((card) => {
+      const h = card.querySelector('h3');
+      if (!h) return;
+      const it = parTitre[norm(h.textContent)];
+      if (!it || !Array.isArray(it.concerne)) return;
+      const concerne = it.concerne.includes('tous') || it.concerne.some((c) => tags.has(c));
+      if (concerne) {
+        if (it.concerne.some((c) => c !== 'tous' && tags.has(c))) ajouteChip(card, '⬤ Concerne ton profil', '#0f6e56');
+      } else {
+        card.style.opacity = '.6';
+        ajouteChip(card, 'Ne te concerne probablement pas', 'var(--ink-mute)');
+        nonConcerne.push(card);
+      }
+    });
+    nonConcerne.forEach((c) => liste2.appendChild(c)); // reléguer en bas, ordre conservé
+    liste2.dataset.perso = '1';
+  } catch (_) { /* best-effort : silence */ }
+}
+
 function demarrer() {
   const app = document.getElementById('app');
   if (!app) return;
-  const obs = new MutationObserver(() => { majJauge(); });
+  const obs = new MutationObserver(() => { majJauge(); majProspective(); });
   obs.observe(app, { childList: true, subtree: true });
-  majJauge(); // cas où l'écran est déjà rendu
+  majJauge(); majProspective(); // cas où un écran est déjà rendu
 }
 
 if (document.readyState === 'loading') {

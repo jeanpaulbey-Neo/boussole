@@ -462,7 +462,30 @@ function screenPaywall(msg) {
         <div class="col"><h3>Gratuit</h3><ul><li>Modules 0–5</li><li>Bilan : top 3 leviers</li><li>Filtre zéro dépense</li><li>Simulateur PER (euros réels)</li><li>Droits sociaux (OpenFisca)</li></ul></div>
         <div class="col col-prem"><h3>Premium</h3><ul><li>Tous les leviers chiffrés</li><li>Bibliothèque complète (modules avancés)</li><li>Checklist + rappels saisonniers</li><li>Vérif pré-déclaration</li></ul></div>
       </div>
-      <p class="paywall-note">💳 Les offres Premium (abonnement mensuel / annuel) arrivent bientôt. Le paiement sécurisé sera intégré via Play Billing (Android) et Stripe (web).</p>
+      <div class="paywall-cta">
+        <button class="btn-primary" data-action="subscribe">Passer à Premium</button>
+        <button class="btn-ghost" data-action="enterKey">J'ai déjà une clé d'activation</button>
+      </div>
+      <p class="paywall-note">💳 Paiement sécurisé par Stripe. La clé d'activation reçue fonctionne sur tous tes appareils (web et mobile). <a class="lien-inline" href="/cgv">CGV</a> · <a class="lien-inline" href="/mentions-legales">Mentions légales</a></p>
+      ${bandeauLegal()}
+    </div>
+    ${tabbar()}
+  </div>`;
+}
+
+// Écran d'activation par clé (après paiement, ou sur un nouvel appareil).
+function screenLicence() {
+  return `<div class="screen">${header('Activer Premium', 'paywall')}
+    <div class="scroll">
+      <h2 class="detail-title">Activer avec ma clé</h2>
+      <p class="lib-intro">Saisis la clé d'activation reçue après ton paiement (format OB-XXXX-XXXX-XXXX-XXXX). Elle fonctionne sur tous tes appareils, web et mobile.</p>
+      <div class="champs">
+        <label class="champ-row"><span class="champ-label">Clé d'activation</span>
+          <span class="champ-input"><input type="text" id="licKey" placeholder="OB-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" autocapitalize="characters"></span></label>
+      </div>
+      <button class="btn-primary" data-action="licValider">Activer</button>
+      <div class="appro-card" id="licOut" hidden></div>
+      <p class="case-verif">Pas encore de clé ? <button class="lien-inline" data-action="subscribe">Passer à Premium</button>. Clé perdue ? Vérifie l'email de confirmation reçu après l'achat.</p>
       ${bandeauLegal()}
     </div>
     ${tabbar()}
@@ -1057,7 +1080,7 @@ function screenSettings() {
         <button class="set-row" data-go="avis-import">📄 Importer mon avis d'impôt ${store.profile && store.profile.sourceAvis ? '<span class="set-flag">✓ chiffres exacts actifs</span>' : '<span class="set-flag set-flag-soft">affiner le bilan</span>'}</button>
         <button class="set-row" data-go="prospective">🔮 Ce qui change (lois en cours & budget 2027)</button>
         <button class="set-row" data-go="programmes">🗳️ Programmes 2027 : impact sur moi</button>
-        <div class="set-row set-row-toggle"><span>${store.premium ? '⭐ Premium actif' : '🔒 Version gratuite'}</span>${store.premium ? '' : '<span class="set-flag set-flag-soft">offres à venir</span>'}</div>
+        <button class="set-row" data-go="paywall">${store.premium ? '⭐ Premium actif — gérer / autre appareil' : '🔓 Passer à Premium / activer une clé'}</button>
         <a class="set-row" href="/guides">📚 Nos guides (impôts, droits sociaux)</a>
       </div>
       <h3 class="section-h">Sources &amp; données fiscales</h3>
@@ -1068,6 +1091,7 @@ function screenSettings() {
       <ul class="surv-list">${(store.data.veille.surveillances || []).map((s) => `<li><strong>${esc(s.parametre)}</strong> — ${esc(s.statut_actuel)} <em>(${esc(s.probabilite_evolution)}, ${esc(s.horizon)})</em></li>`).join('')}</ul>
       <h3 class="section-h">Mentions légales</h3>
       <p class="set-meta">${BANDEAU_LEGAL}</p>
+      <p class="set-meta"><a class="lien-inline" href="/cgv">CGV</a> · <a class="lien-inline" href="/mentions-legales">Mentions légales</a> · <a class="lien-inline" href="/accessibilite">Accessibilité</a></p>
       <p class="set-meta">Données stockées localement sur cet appareil (profil + progression). Aucune donnée bancaire, aucun compte, aucun tracking.</p>
     </div>
     ${tabbar()}
@@ -1084,7 +1108,7 @@ function render() {
     niches: screenNiches, droits: screenDroits, chiffrage: screenChiffrage,
     evenements: screenEvenements, 'evenement-detail': screenEvenementDetail,
     prospective: screenProspective, programmes: screenProgrammes,
-    'verif-declaration': screenVerifDeclaration,
+    'verif-declaration': screenVerifDeclaration, licence: screenLicence,
   };
   app.innerHTML = (screens[store.route] || screenOnboarding)();
 }
@@ -1132,6 +1156,9 @@ app.addEventListener('click', async (e) => {
   if (a === 'estimerDroits') return estimerDroits();
   if (a === 'droitsDepuisEvenement') return go('droits', { droitsRetour: 'evenement-detail', estimationContexte: store.currentEventId, estimInputs: null });
   if (a === 'exportIcs') return exportIcs();
+  if (a === 'subscribe') return lancerCheckout();
+  if (a === 'enterKey') return go('licence');
+  if (a === 'licValider') return licValider();
 });
 
 // Simulateur PER : recalcul en direct à chaque frappe.
@@ -1151,6 +1178,69 @@ app.addEventListener('change', (e) => {
     traiterFichierAvis(e.target.files[0]);
   }
 });
+
+// ── Paiement Premium (client) ─────────────────────────────────────────────────
+// Parcours : « Passer à Premium » → /api/checkout → Stripe Checkout → page /merci qui
+// active la clé localement. La clé est aussi saisissable à la main (autre appareil) via
+// l'écran « licence ». Tant que Stripe n'est pas configuré, /api/premium-config répond
+// enabled:false et on affiche un message « bientôt ».
+async function lancerCheckout() {
+  try {
+    const cfg = await fetch('/api/premium-config', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ enabled: false }));
+    if (!cfg || !cfg.enabled) {
+      alert("Le paiement en ligne n'est pas encore activé. Reviens très bientôt — ou écris-nous pour être prévenu !");
+      return;
+    }
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const d = await r.json();
+    if (d && d.url) { window.location.href = d.url; } else { alert('Paiement momentanément indisponible. Réessaie dans un instant.'); }
+  } catch (_) {
+    alert('Paiement indisponible (vérifie ta connexion).');
+  }
+}
+
+async function licValider() {
+  const inp = document.getElementById('licKey');
+  const out = document.getElementById('licOut');
+  if (!inp || !out) return;
+  const key = (inp.value || '').trim().toUpperCase();
+  out.hidden = false;
+  if (!key) { out.textContent = 'Saisis ta clé d\'activation.'; return; }
+  out.textContent = 'Vérification…';
+  try {
+    const r = await fetch('/api/license', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) });
+    const d = await r.json();
+    if (d && d.valid) {
+      localStorage.setItem('boussole.licenseKey', key);
+      store.premium = true;
+      save();
+      out.textContent = '✅ Premium activé. Merci !';
+      setTimeout(() => go('bilan'), 800);
+    } else if (d && d.configured === false) {
+      out.textContent = "Le paiement n'est pas encore activé sur le site.";
+    } else {
+      out.textContent = 'Clé non reconnue ou inactive. Vérifie la saisie (ou l\'email reçu après l\'achat).';
+    }
+  } catch (_) {
+    out.textContent = 'Vérification impossible (vérifie ta connexion).';
+  }
+}
+
+// Revalidation de la licence au démarrage (best-effort). Garde l'accès hors-ligne grâce au
+// drapeau local, et le confirme/invalide en ligne (ex. abonnement résilié).
+function revaliderLicence() {
+  let licKey = null;
+  try { licKey = localStorage.getItem('boussole.licenseKey'); } catch (_) {}
+  if (!licKey) return;
+  fetch('/api/license', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: licKey }) })
+    .then((r) => r.json())
+    .then((d) => {
+      if (d && typeof d.valid === 'boolean' && d.configured !== false) {
+        if (store.premium !== d.valid) { store.premium = d.valid; save(); render(); }
+      }
+    })
+    .catch(() => {});
+}
 
 // Extraction LOCALE du texte de l'avis (PDF via pdf.js, image via tesseract.js),
 // chargées à la demande depuis un CDN. Aucune donnée n'est envoyée : les libs
@@ -1454,6 +1544,7 @@ async function boot() {
   if (store.profile && ecran && raccourcis.includes(ecran)) store.route = ecran;
   render();
   try { history.replaceState(navState(), ''); } catch (_) {}
+  revaliderLicence();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
